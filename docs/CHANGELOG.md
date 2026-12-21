@@ -39,3 +39,19 @@
   - `01 Foundations` (Variables 91개, Text/Effect Styles, 공식 로고 아이콘)
   - `02 Components` (심플·Anti-Slop 공통 컴포넌트 11종 + `BrandLogo`)
   - `03 Domain & Landing Draft` (도메인·오버레이 컴포넌트 13종 + Landing A 확정안 Mobile/Desktop + 나머지 10개 전체 화면 초안)
+
+---
+
+## 2026-12-21 (`feature/part-1-setup`)
+
+### 5. 주소 연결 · 공통 타입 · 데이터 통로 · 404 (`feat`)
+- **무엇을**:
+  - React Router를 설치하고 주소 12개를 임시 페이지에 연결했습니다 (`src/app/router.tsx`, `src/pages/`). 없는 주소는 404 화면으로 갑니다.
+  - 계약서 v2의 데이터 모양을 공통 타입으로 적었습니다 (`src/types/index.ts`).
+  - 예시 데이터를 꺼내 쓰는 통로를 만들었습니다 (`src/services/`). 1km 반경, 걸러 보기, 정렬, 점심 적합도, 데모 로그인, 후기 쓰기·수정·삭제, 찜, 알림 설정이 계약서의 API와 같은 입력·출력으로 동작합니다.
+  - 여러 화면에 겹치는 문구(`src/constants/labels.ts`)와 주소(`src/constants/routes.ts`)를 한 곳에 모았습니다.
+  - 예시 데이터 형식을 보여 주는 최소 샘플을 넣었습니다 (`src/mocks/`, 식당 4곳). 형식 설명은 `src/mocks/README.md`에 있습니다.
+  - Vite 기본 예제 화면과 예제 그림 파일을 지웠습니다.
+- **왜**: 2~8번 파트가 자기 페이지 파일만 바꾸면 바로 화면이 뜨고, 모두 같은 데이터 모양과 같은 계산(거리·점수·걸러 보기)을 쓰게 하기 위해서입니다.
+- **다른 파트가 할 일**: 자기 페이지 파일(`src/pages/…Page.tsx`)의 임시 화면을 실제 화면으로 바꿉니다. 데이터는 `import { restaurantService } from '../services'`로만 가져옵니다.
+

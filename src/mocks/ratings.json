@@ -1,0 +1,6 @@
+[
+  { "restaurantId": "22222222-2222-4222-8222-000000000001", "valueScore": 4, "tasteScore": 5, "convenienceScore": 3, "groupScore": 4, "reviewCount": 8 },
+  { "restaurantId": "22222222-2222-4222-8222-000000000002", "valueScore": 3, "tasteScore": 4.5, "convenienceScore": 4, "groupScore": 5, "reviewCount": 5 },
+  { "restaurantId": "22222222-2222-4222-8222-000000000003", "valueScore": 5, "tasteScore": 4, "convenienceScore": 4, "groupScore": 3, "reviewCount": 2 },
+  { "restaurantId": "22222222-2222-4222-8222-000000000004", "valueScore": 4, "tasteScore": 4, "convenienceScore": 4, "groupScore": 4, "reviewCount": 12 }
+]

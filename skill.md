@@ -171,12 +171,12 @@ src/
     restaurants/       식당 카드, 걸러 보기, 비교
     reviews/           후기 목록, 작성 폼, 별점
     auth/              LoginGate (로그인 확인)
-  services/            예시 데이터 통로 — restaurantService, reviewService, userService
+  services/            예시 데이터 통로 — restaurantService, reviewService, userService, companyService, preRegistrationService
   mocks/               예시 데이터 JSON
   styles/              tokens.css, global.css
   utils/               거리, 점수, 걸러 보기 계산
   types/               공통 타입
-  constants/           여러 화면에 겹치는 문구
+  constants/           여러 화면에 겹치는 문구(labels.ts), 주소(routes.ts)
 docs/                  문서
 ```
 
@@ -194,6 +194,8 @@ docs/                  문서
 | 공통 부품은 가져다 쓴다 | Header · BottomNav · SearchBar · EmptyState 등은 `components/common`의 것을 쓴다. 복사해 새로 만들지 않는다 | 모든 화면이 같은 모양 |
 | 색 · 간격은 토큰으로 | `tokens.css`의 변수만 쓴다. 색 코드와 임의의 px 값을 직접 적지 않는다 | 디자인이 한 번에 바뀐다 |
 | 스타일은 파일별로 | CSS Modules — 부품마다 자기 `.module.css` | 5명의 스타일이 서로 덮어쓰지 않는다 |
+| 통로는 한 문으로 | `import { restaurantService, isApiError } from '../services'`처럼 `src/services`(index)에서만 가져온다. 결과는 `{ data, meta? }` 모양이고, 실패하면 `ApiError`(`status` 400/401/403/404)를 던진다 | 서버 API와 같은 모양이라 나중에 바꾸기 쉽다 |
+| 주소는 한 곳 | 주소는 `src/constants/routes.ts`의 `ROUTES`, `toRestaurantDetail(id)` 등을 쓴다. 문자열로 직접 적지 않는다. 주소 연결(`src/app/router.tsx`)은 1번만 고친다 | 핀과 카드가 같은 상세를 연다 |
 | 겹치는 문구는 한 곳 | 아래 문구는 `src/constants/labels.ts`에서 가져온다. 화면에 직접 적지 않는다 | 표기가 갈리지 않는다 |
 
 **한 곳에서 가져오는 문구**: `시연용 가상 데이터` · `미확인` · `평가 부족` · `모의 지도` · 가상 접수 안내 · 데모 로그인 안내 · "실제 알림은 발송되지 않는 시연용" · 음식 종류 이름. 한 화면에서만 쓰는 제목 · 버튼 글은 그 페이지에 그대로 쓴다.
