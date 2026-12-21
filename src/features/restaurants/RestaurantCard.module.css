@@ -1,0 +1,202 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bj-space-3);
+  padding: var(--bj-space-4);
+  border: 1px solid var(--bj-border-default);
+  border-radius: var(--bj-radius-xl);
+  background-color: var(--bj-bg-layered);
+  transition:
+    background-color var(--bj-dur-base) var(--bj-ease),
+    border-color var(--bj-dur-base) var(--bj-ease);
+}
+
+.card:hover {
+  background-color: var(--bj-bg-surface);
+  border-color: var(--bj-border-brand);
+}
+
+.cardSelected {
+  border-color: var(--bj-border-focus);
+  background-color: var(--bj-bg-surface);
+}
+
+.topRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--bj-space-3);
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bj-space-1);
+  min-width: 0;
+  flex: 1;
+}
+
+.titleLink {
+  display: inline-block;
+  border-radius: var(--bj-radius-xs);
+}
+
+.name {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--bj-text-primary);
+  word-break: keep-all;
+}
+
+.titleLink:hover .name {
+  color: var(--bj-text-accent);
+}
+
+.subtitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bj-space-1);
+  color: var(--bj-text-secondary);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.menuName {
+  color: var(--bj-text-tertiary);
+}
+
+.topRight {
+  display: flex;
+  align-items: center;
+  gap: var(--bj-space-1);
+  flex-shrink: 0;
+}
+
+.favoriteButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--bj-radius-full);
+  background-color: transparent;
+  color: var(--bj-text-tertiary);
+  cursor: pointer;
+  transition:
+    background-color var(--bj-dur-fast) var(--bj-ease),
+    color var(--bj-dur-fast) var(--bj-ease);
+}
+
+.favoriteButton:hover {
+  background-color: var(--bj-bg-subtle);
+  color: var(--bj-text-primary);
+}
+
+.favoriteActive {
+  color: var(--bj-red-500);
+}
+
+.favoriteActive:hover {
+  color: var(--bj-red-500);
+}
+
+.metaRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--bj-space-2);
+  margin: 0;
+  padding: var(--bj-space-3);
+  border-radius: var(--bj-radius-m);
+  background-color: var(--bj-bg-subtle);
+}
+
+.metaItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.metaLabel {
+  color: var(--bj-text-tertiary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.metaValue {
+  margin: 0;
+  color: var(--bj-text-primary);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bj-space-2);
+  padding-top: var(--bj-space-3);
+  border-top: 1px solid var(--bj-border-default);
+}
+
+.inlineInfo {
+  color: var(--bj-text-secondary);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.demoText {
+  color: var(--bj-blue-500);
+  font-weight: 500;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--bj-space-2);
+  margin-left: auto;
+}
+
+.compareButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bj-space-1);
+  min-height: 44px;
+  padding: 0 var(--bj-space-3);
+  border: 1px solid var(--bj-border-default);
+  border-radius: var(--bj-radius-m);
+  background-color: var(--bj-bg-canvas);
+  color: var(--bj-text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--bj-dur-base) var(--bj-ease),
+    border-color var(--bj-dur-base) var(--bj-ease),
+    color var(--bj-dur-base) var(--bj-ease);
+}
+
+.compareButton:hover:not(:disabled) {
+  border-color: var(--bj-border-strong);
+  background-color: var(--bj-bg-subtle);
+}
+
+.compareButtonActive {
+  border-color: var(--bj-fill-accent);
+  background-color: var(--bj-fill-brand-weak);
+  color: var(--bj-text-accent);
+}
+
+.compareButton:disabled {
+  opacity: var(--bj-disabled-opacity);
+  cursor: not-allowed;
+}
