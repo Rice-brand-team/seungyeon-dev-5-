@@ -25,9 +25,20 @@ export function Header({
             onClick={onLocationClick}
             aria-label={`회사 위치: ${locationName}`}
           >
-            <span className="material-symbols-rounded" aria-hidden="true">
-              location_on
-            </span>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+              <circle cx="12" cy="10" r="2.5" />
+            </svg>
             <span className={styles.locationText}>{locationName}</span>
           </button>
 
@@ -37,9 +48,20 @@ export function Header({
             onClick={onLoginClick}
             aria-label="로그인"
           >
-            <span className="material-symbols-rounded" aria-hidden="true">
-              person
-            </span>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="8" r="3.5" />
+              <path d="M5 21a7 7 0 0 1 14 0" />
+            </svg>
           </button>
         </nav>
       </div>
