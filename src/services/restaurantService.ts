@@ -7,7 +7,7 @@
  *   GET /restaurants/:id/menus  → getMenus(id)
  *   GET /ratings/methodology    → getRatingMethodology()
  *
- * 시연용 회사를 고르면 예시 식당, 실제 장소를 고르면 그 주변의 실제 식당(오픈스트리트맵)이 나온다.
+ * 시연용 회사를 고르면 예시 식당, 실제 장소를 고르면 그 주변의 실제 식당이 나온다.
  * 나중에 서버가 생기면 이 파일 안쪽만 바꾸면 된다.
  */
 import {
@@ -30,14 +30,14 @@ import { RATING_METHODOLOGY, getLunchScore } from '../utils/score'
 import { invalidQuery, notFound } from './apiError'
 import { findCompany } from './companyService'
 import { menus, paginate, ratings, restaurants } from './mockDb'
-import { findOsmRestaurants, getNearbyRestaurants } from './osmPlaces'
+import { findRealRestaurants, getNearbyRestaurants } from './realPlaces'
 import { getAllReviewRecords, toReview } from './reviewStore'
 
 const REVIEWS_PREVIEW_COUNT = 3
 
 async function findRestaurants(ids: Id[]): Promise<RestaurantRecord[]> {
   const found = new Map(
-    [...restaurants, ...(await findOsmRestaurants(ids))].map((record) => [
+    [...restaurants, ...(await findRealRestaurants(ids))].map((record) => [
       record.id,
       record,
     ]),
@@ -76,6 +76,7 @@ function toCard(record: RestaurantRecord, company: Company | null): RestaurantCa
     groupReservation: record.groupReservation,
     score: getLunchScore(rating),
     reviewCount: rating?.reviewCount ?? 0,
+    placeUrl: record.placeUrl ?? null,
     isDemo: record.isDemo,
   }
 }

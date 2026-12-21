@@ -1,12 +1,13 @@
 /**
  * 실제 장소 · 식당 불러오기 (오픈스트리트맵) — 통로(src/services) 안에서만 쓴다.
+ * 카카오를 쓸 수 없을 때(키 없음 · 실패) 대신 쓴다.
  *
  * 키가 필요 없는 공개 서비스를 쓴다.
  *   Photon    → 장소 이름 검색, 주변 식당 찾기
  *   Nominatim → ID로 장소 한 곳 다시 찾기 (링크로 바로 들어왔을 때)
  *
  * 이름과 위치만 알 수 있다. 가격 · 음식 종류 · 인원 · 혼밥 · 점수는 없으므로 지어내지 않고 null로 둔다.
- * 공개 서버라 짧은 시간에 많이 부르면 막힐 수 있다. 같은 위치는 한 번만 조회한다.
+ * 공개 서버라 짧은 시간에 많이 부르면 막힐 수 있다.
  */
 import type { Company, Id, RestaurantRecord } from '../types'
 import { SEARCH_RADIUS_M, type LatLng } from '../utils/distance'
@@ -136,6 +137,7 @@ function toRestaurant(place: Place): RestaurantRecord {
   return {
     ...place,
     category: null,
+    placeUrl: null,
     maxTableCapacity: null,
     soloFriendly: null,
     hasRoom: null,
@@ -153,7 +155,7 @@ function toRestaurant(place: Place): RestaurantRecord {
 // ---------------------------------------------------------------------------
 
 /** 전국에서 장소 이름으로 찾기 (회사 · 역 · 건물 · 동네) */
-export async function searchPlaces(keyword: string): Promise<Company[]> {
+export async function searchOsmPlaces(keyword: string): Promise<Company[]> {
   const params = new URLSearchParams({
     q: keyword,
     limit: String(PLACE_LIMIT),
@@ -204,7 +206,11 @@ function getExtraPoints(center: LatLng): LatLng[] {
   })
 }
 
-async function loadNearbyRestaurants(
+/**
+ * center 주변의 실제 식당. 1km 밖이 조금 섞일 수 있어 부르는 쪽에서 거리로 한 번 더 거른다.
+ * 식당이 아주 많은 곳에서는 일부가 빠질 수 있다.
+ */
+export async function getOsmNearbyRestaurants(
   center: LatLng,
 ): Promise<RestaurantRecord[]> {
   const features = await fetchNearby(center)
@@ -225,31 +231,6 @@ async function loadNearbyRestaurants(
     if (place) unique.set(place.id, toRestaurant(place))
   }
   return [...unique.values()]
-}
-
-const nearbyCache = new Map<string, Promise<RestaurantRecord[]>>()
-/** 이미 불러온 식당. 상세 · 찜에서 다시 조회하지 않게 한다. */
-const knownRestaurants = new Map<Id, RestaurantRecord>()
-
-/**
- * center 주변의 실제 식당. 1km 밖이 조금 섞일 수 있어 부르는 쪽에서 거리로 한 번 더 거른다.
- * 식당이 아주 많은 곳에서는 일부가 빠질 수 있다.
- */
-export function getNearbyRestaurants(
-  center: LatLng,
-): Promise<RestaurantRecord[]> {
-  const key = `${center.lat},${center.lng}`
-  const cached = nearbyCache.get(key)
-  if (cached) return cached
-
-  const request = loadNearbyRestaurants(center).then((records) => {
-    for (const record of records) knownRestaurants.set(record.id, record)
-    return records
-  })
-  nearbyCache.set(key, request)
-  // 실패한 결과는 남기지 않아서 "다시 시도하기"가 동작한다
-  request.catch(() => nearbyCache.delete(key))
-  return request
 }
 
 async function lookupPlaces(ids: Id[]): Promise<Place[]> {
@@ -280,11 +261,5 @@ export async function findOsmPlace(id: Id): Promise<Company | null> {
 export async function findOsmRestaurants(
   ids: Id[],
 ): Promise<RestaurantRecord[]> {
-  const missing = ids.filter((id) => isOsmId(id) && !knownRestaurants.has(id))
-  if (missing.length > 0) {
-    for (const place of await lookupPlaces(missing)) {
-      knownRestaurants.set(place.id, toRestaurant(place))
-    }
-  }
-  return ids.flatMap((id) => knownRestaurants.get(id) ?? [])
+  return (await lookupPlaces(ids)).map(toRestaurant)
 }

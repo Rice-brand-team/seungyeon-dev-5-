@@ -80,3 +80,14 @@
 .detailLink:hover {
   background-color: var(--bj-fill-primary-hover);
 }
+
+.placeLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: var(--bj-radius-m);
+  background-color: var(--bj-fill-secondary);
+  font-size: 15px;
+  font-weight: 600;
+}

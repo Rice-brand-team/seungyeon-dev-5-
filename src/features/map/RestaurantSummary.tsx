@@ -57,6 +57,16 @@ export function RestaurantSummary({ restaurant }: RestaurantSummaryProps) {
       <Link to={toRestaurantDetail(restaurant.id)} className={styles.detailLink}>
         상세 보기
       </Link>
+      {restaurant.placeUrl && (
+        <a
+          href={restaurant.placeUrl}
+          target="_blank"
+          rel="noreferrer"
+          className={styles.placeLink}
+        >
+          카카오맵에서 메뉴 · 가격 보기
+        </a>
+      )}
     </section>
   )
 }
