@@ -42,20 +42,23 @@ export type LandingVariant = 'A' | 'B'
 // 예시 데이터(src/mocks/*.json)에 들어가는 원본 모양
 // ---------------------------------------------------------------------------
 
-/** 회사 (위치 선택용) — companies.json */
+/** 회사 (위치 선택용) — companies.json 또는 검색한 실제 장소 */
 export interface Company {
   id: Id
   name: string
   region: string
   lat: number
   lng: number
+  /** 시연용 회사면 true, 검색한 실제 장소면 false */
+  isDemo: boolean
 }
 
 /** 식당 원본 — restaurants.json. 거리 · 가격 · 점수는 여기 넣지 않는다 (통로가 계산). */
 export interface RestaurantRecord {
   id: Id
   name: string
-  category: Category
+  /** 모르면 null ("미확인") */
+  category: Category | null
   region: string
   lat: number
   lng: number
@@ -70,7 +73,9 @@ export interface RestaurantRecord {
   kidsPolicy: Policy | null
   petPolicy: Policy | null
   smokingArea: boolean | null
-  /** 예시 데이터는 항상 true */
+  /** 카카오맵 상세 페이지 주소 (메뉴 · 가격 확인용). 예시 데이터에는 없다. */
+  placeUrl?: string | null
+  /** 예시 데이터는 true, 실제 식당은 false */
   isDemo: boolean
   updatedAt: IsoDateTime
 }
@@ -131,7 +136,8 @@ export interface User {
 export interface RestaurantCard {
   id: Id
   name: string
-  category: Category
+  /** 모르면 null ("미확인") */
+  category: Category | null
   region: string
   lat: number
   lng: number
@@ -146,6 +152,8 @@ export interface RestaurantCard {
   /** 점심 적합도 0~100. 평가가 3건 미만이면 null ("평가 부족"). */
   score: number | null
   reviewCount: number
+  /** 카카오맵 상세 페이지 주소. 없으면 null. */
+  placeUrl: string | null
   isDemo: boolean
 }
 

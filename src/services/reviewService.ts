@@ -63,7 +63,7 @@ export const reviewService = {
     restaurantId: Id,
     page: PageQuery = {},
   ): Promise<PagedResponse<Review>> {
-    assertRestaurantExists(restaurantId)
+    await assertRestaurantExists(restaurantId)
     const reviews = getAllReviewRecords()
       .filter((review) => review.restaurantId === restaurantId)
       .map(toReview)
@@ -87,7 +87,7 @@ export const reviewService = {
   /** 후기 쓰기. 작성자는 로그인한 사용자로 정해진다 (입력으로 받지 않는다). */
   async create(input: ReviewCreateInput): Promise<ApiResponse<Review>> {
     const user = requireSessionUser()
-    assertRestaurantExists(input.restaurantId)
+    await assertRestaurantExists(input.restaurantId)
     validateRating(input.rating)
     const content = validateContent(input.content)
     const now = new Date().toISOString()
