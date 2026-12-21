@@ -139,6 +139,18 @@
   font-variant-numeric: tabular-nums;
 }
 
+.more {
+  width: 100%;
+  min-height: 44px;
+  margin-top: var(--bj-space-2);
+  border: 0;
+  border-radius: var(--bj-radius-m);
+  background-color: var(--bj-fill-secondary);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 /* 태블릿: 지도를 조금 더 크게 */
 @media (min-width: 768px) {
   .content {

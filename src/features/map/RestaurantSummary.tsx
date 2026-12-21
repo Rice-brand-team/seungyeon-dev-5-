@@ -1,8 +1,8 @@
 import { Link } from 'react-router'
-import { CATEGORY_LABELS, LABELS } from '../../constants/labels'
+import { LABELS } from '../../constants/labels'
 import { toRestaurantDetail } from '../../constants/routes'
 import type { RestaurantCard } from '../../types'
-import { formatDistance, formatPrice } from './format'
+import { formatCategory, formatDistance, formatPrice } from './format'
 import styles from './RestaurantSummary.module.css'
 
 interface RestaurantSummaryProps {
@@ -22,7 +22,7 @@ export function RestaurantSummary({ restaurant }: RestaurantSummaryProps) {
       <div className={styles.head}>
         <h2 className={styles.name}>{restaurant.name}</h2>
         <span className={styles.category}>
-          {CATEGORY_LABELS[restaurant.category]}
+          {formatCategory(restaurant.category)}
         </span>
         {restaurant.isDemo && (
           <span className={styles.demo}>{LABELS.DEMO_DATA}</span>

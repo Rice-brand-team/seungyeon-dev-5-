@@ -1,11 +1,12 @@
-import { CATEGORY_LABELS } from '../../constants/labels'
 import type { Company, RestaurantCard } from '../../types'
-import { formatDistance, formatPrice } from './format'
+import { formatCategory, formatDistance, formatPrice } from './format'
 import styles from './MapMarkers.module.css'
 
 interface RestaurantPinProps {
   restaurant: RestaurantCard
   isSelected: boolean
+  /** 식당이 많을 때 글자 없이 점으로 보여 준다. 고르면 글자가 나온다. */
+  isCompact: boolean
   onSelect: () => void
 }
 
@@ -13,26 +14,33 @@ interface RestaurantPinProps {
 export function RestaurantPin({
   restaurant,
   isSelected,
+  isCompact,
   onSelect,
 }: RestaurantPinProps) {
   const label = [
     restaurant.name,
-    CATEGORY_LABELS[restaurant.category],
+    formatCategory(restaurant.category),
     formatDistance(restaurant.distanceM),
     formatPrice(restaurant.priceKRW),
   ].join(', ')
 
+  const showDot = isCompact && !isSelected
+
   return (
     <button
       type="button"
-      className={isSelected ? styles.pinSelected : styles.pin}
+      className={
+        showDot ? styles.dot : isSelected ? styles.pinSelected : styles.pin
+      }
+      title={showDot ? restaurant.name : undefined}
       aria-label={label}
       aria-pressed={isSelected}
       onClick={onSelect}
     >
-      {restaurant.priceKRW === null
-        ? restaurant.name
-        : formatPrice(restaurant.priceKRW)}
+      {!showDot &&
+        (restaurant.priceKRW === null
+          ? restaurant.name
+          : formatPrice(restaurant.priceKRW))}
     </button>
   )
 }

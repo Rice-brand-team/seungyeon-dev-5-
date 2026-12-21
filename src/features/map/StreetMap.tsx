@@ -4,6 +4,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import type { Company, Id, RestaurantCard } from '../../types'
 import { SEARCH_RADIUS_M } from '../../utils/distance'
+import { isCompactMap } from './format'
 import { CompanyMarker, RestaurantPin } from './MapMarkers'
 import styles from './StreetMap.module.css'
 
@@ -150,6 +151,7 @@ export function StreetMap({
             <RestaurantPin
               restaurant={restaurant}
               isSelected={restaurant.id === selectedId}
+              isCompact={isCompactMap(restaurants.length)}
               onSelect={() => onSelect(restaurant.id)}
             />,
             element,

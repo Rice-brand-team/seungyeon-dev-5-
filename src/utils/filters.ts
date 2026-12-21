@@ -31,6 +31,7 @@ export function matchesFilters(
   }
 
   if (filters.categories && filters.categories.length > 0) {
+    if (restaurant.category === null) return false
     if (!filters.categories.includes(restaurant.category)) return false
   }
 

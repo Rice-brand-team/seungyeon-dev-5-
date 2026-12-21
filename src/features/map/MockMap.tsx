@@ -1,4 +1,5 @@
 import type { Company, Id, RestaurantCard } from '../../types'
+import { isCompactMap } from './format'
 import { CompanyMarker, RestaurantPin } from './MapMarkers'
 import { RADIUS_PERCENT, toMapPercent, toMapPoint } from './projection'
 import styles from './MockMap.module.css'
@@ -74,6 +75,7 @@ export function MockMap({
             <RestaurantPin
               restaurant={restaurant}
               isSelected={isSelected}
+              isCompact={isCompactMap(restaurants.length)}
               onSelect={() => onSelect(restaurant.id)}
             />
           </span>

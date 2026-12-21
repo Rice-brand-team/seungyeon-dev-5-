@@ -6,6 +6,8 @@
  *   GET /restaurants/:id        → getById(id, companyId?)
  *   GET /restaurants/:id/menus  → getMenus(id)
  *   GET /ratings/methodology    → getRatingMethodology()
+ *
+ * 시연용 회사를 고르면 예시 식당, 실제 장소를 고르면 그 주변의 실제 식당(오픈스트리트맵)이 나온다.
  * 나중에 서버가 생기면 이 파일 안쪽만 바꾸면 된다.
  */
 import {
@@ -26,19 +28,25 @@ import { getDistanceM, isWithinRadius } from '../utils/distance'
 import { filterRestaurants, sortRestaurants } from '../utils/filters'
 import { RATING_METHODOLOGY, getLunchScore } from '../utils/score'
 import { invalidQuery, notFound } from './apiError'
-import { companies, menus, paginate, ratings, restaurants } from './mockDb'
+import { findCompany } from './companyService'
+import { menus, paginate, ratings, restaurants } from './mockDb'
+import { findOsmRestaurants, getNearbyRestaurants } from './osmPlaces'
 import { getAllReviewRecords, toReview } from './reviewStore'
 
 const REVIEWS_PREVIEW_COUNT = 3
 
-function findCompany(companyId: Id): Company {
-  const company = companies.find((item) => item.id === companyId)
-  if (!company) throw notFound('회사')
-  return company
+async function findRestaurants(ids: Id[]): Promise<RestaurantRecord[]> {
+  const found = new Map(
+    [...restaurants, ...(await findOsmRestaurants(ids))].map((record) => [
+      record.id,
+      record,
+    ]),
+  )
+  return ids.flatMap((id) => found.get(id) ?? [])
 }
 
-function findRestaurant(restaurantId: Id): RestaurantRecord {
-  const restaurant = restaurants.find((item) => item.id === restaurantId)
+async function findRestaurant(restaurantId: Id): Promise<RestaurantRecord> {
+  const [restaurant] = await findRestaurants([restaurantId])
   if (!restaurant) throw notFound('식당')
   return restaurant
 }
@@ -92,9 +100,12 @@ function validateQuery(query: RestaurantQuery): void {
 }
 
 /** 선택한 회사에서 1km 안에 있는 식당 전부 (걸러 보기 전) */
-function getCardsNearCompany(companyId: Id): RestaurantCard[] {
-  const company = findCompany(companyId)
-  return restaurants
+async function getCardsNearCompany(companyId: Id): Promise<RestaurantCard[]> {
+  const company = await findCompany(companyId)
+  const records = company.isDemo
+    ? restaurants
+    : await getNearbyRestaurants(company)
+  return records
     .map((record) => toCard(record, company))
     .filter((card) => isWithinRadius(card.distanceM))
 }
@@ -106,7 +117,7 @@ export const restaurantService = {
    */
   async getAll(query: RestaurantQuery): Promise<PagedResponse<RestaurantCard>> {
     validateQuery(query)
-    const nearby = getCardsNearCompany(query.companyId)
+    const nearby = await getCardsNearCompany(query.companyId)
     const filtered = filterRestaurants(nearby, query)
     const sorted = sortRestaurants(filtered, query.sort)
     return paginate(sorted, query.page, query.limit)
@@ -120,8 +131,8 @@ export const restaurantService = {
     restaurantId: Id,
     companyId?: Id,
   ): Promise<ApiResponse<RestaurantDetail>> {
-    const record = findRestaurant(restaurantId)
-    const company = companyId ? findCompany(companyId) : null
+    const record = await findRestaurant(restaurantId)
+    const company = companyId ? await findCompany(companyId) : null
     const reviewsPreview = getAllReviewRecords()
       .filter((review) => review.restaurantId === restaurantId)
       .slice(0, REVIEWS_PREVIEW_COUNT)
@@ -143,7 +154,7 @@ export const restaurantService = {
 
   /** 식당의 메뉴 전체 */
   async getMenus(restaurantId: Id): Promise<ApiResponse<Menu[]>> {
-    findRestaurant(restaurantId)
+    await findRestaurant(restaurantId)
     return { data: getMenusOf(restaurantId) }
   },
 
@@ -157,18 +168,16 @@ export const restaurantService = {
  * (통로 내부용) 식당 여러 곳을 카드 모양으로. 찜 목록에서 쓴다.
  * 1km 밖이어도 돌려준다. 없는 ID는 건너뛴다.
  */
-export function getRestaurantCardsByIds(
+export async function getRestaurantCardsByIds(
   restaurantIds: Id[],
   companyId?: Id,
-): RestaurantCard[] {
-  const company = companyId ? findCompany(companyId) : null
-  return restaurantIds.flatMap((restaurantId) => {
-    const record = restaurants.find((item) => item.id === restaurantId)
-    return record ? [toCard(record, company)] : []
-  })
+): Promise<RestaurantCard[]> {
+  const company = companyId ? await findCompany(companyId) : null
+  const records = await findRestaurants(restaurantIds)
+  return records.map((record) => toCard(record, company))
 }
 
 /** (통로 내부용) 식당이 있는지 확인. 없으면 404 오류. */
-export function assertRestaurantExists(restaurantId: Id): void {
-  findRestaurant(restaurantId)
+export async function assertRestaurantExists(restaurantId: Id): Promise<void> {
+  await findRestaurant(restaurantId)
 }

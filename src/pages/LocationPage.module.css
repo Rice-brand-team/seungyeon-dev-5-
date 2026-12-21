@@ -33,6 +33,8 @@
 }
 
 .demo {
+  align-self: flex-start;
+  margin-top: var(--bj-space-1);
   padding: 0 var(--bj-space-2);
   border-radius: var(--bj-radius-s);
   background-color: var(--bj-blue-50);
@@ -72,6 +74,15 @@
   background-color: var(--bj-bg-canvas);
   box-shadow: 0 0 0 3px
     color-mix(in srgb, var(--bj-border-focus) 16%, transparent);
+}
+
+.source {
+  color: var(--bj-text-secondary);
+  font-size: 12px;
+}
+
+.source a {
+  text-decoration: underline;
 }
 
 .list {

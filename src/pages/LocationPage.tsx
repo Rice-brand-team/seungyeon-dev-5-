@@ -11,6 +11,9 @@ import { companyService } from '../services'
 import type { Company } from '../types'
 import styles from './LocationPage.module.css'
 
+/** 글자를 칠 때마다 조회하지 않고, 입력이 멈춘 뒤 이만큼 기다렸다가 찾는다 */
+const SEARCH_DELAY_MS = 400
+
 type LoadState =
   | { status: 'loading' }
   | { status: 'error' }
@@ -27,19 +30,27 @@ export function LocationPage() {
   const [state, setState] = useState<LoadState>({ status: 'loading' })
   const [retryCount, setRetryCount] = useState(0)
 
-  // 회사 목록 (검색어가 바뀔 때마다 통로에 다시 묻는다)
+  // 검색어가 없으면 시연용 회사, 있으면 전국의 실제 장소를 찾는다
   useEffect(() => {
     let cancelled = false
-    companyService
-      .getAll(keyword)
-      .then((response) => {
-        if (!cancelled) setState({ status: 'ready', companies: response.data })
-      })
-      .catch(() => {
-        if (!cancelled) setState({ status: 'error' })
-      })
+    const timer = window.setTimeout(
+      () => {
+        companyService
+          .getAll(keyword)
+          .then((response) => {
+            if (!cancelled) {
+              setState({ status: 'ready', companies: response.data })
+            }
+          })
+          .catch(() => {
+            if (!cancelled) setState({ status: 'error' })
+          })
+      },
+      keyword.trim() ? SEARCH_DELAY_MS : 0,
+    )
     return () => {
       cancelled = true
+      window.clearTimeout(timer)
     }
   }, [keyword, retryCount])
 
@@ -65,6 +76,11 @@ export function LocationPage() {
     if (selected) navigate(withCompany(ROUTES.MAP, selected.id))
   }
 
+  function handleKeywordChange(nextKeyword: string) {
+    setKeyword(nextKeyword)
+    setState({ status: 'loading' })
+  }
+
   function handleRetry() {
     setState({ status: 'loading' })
     setRetryCount((count) => count + 1)
@@ -78,31 +94,41 @@ export function LocationPage() {
           <p className={styles.description}>
             선택한 회사에서 1km 안의 점심 식당을 찾아 드려요.
           </p>
-          <span className={styles.demo}>{LABELS.DEMO_DATA}</span>
         </header>
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="company-search">
-            회사 · 지역 검색
+            회사 · 역 · 동네 검색
           </label>
           <input
             id="company-search"
             className={styles.input}
             type="search"
             value={keyword}
-            onChange={(event) => setKeyword(event.target.value)}
-            placeholder="회사 이름이나 지역을 입력해 주세요"
+            onChange={(event) => handleKeywordChange(event.target.value)}
+            placeholder="예: 판교역, 서면역"
             autoComplete="off"
           />
         </div>
 
+        <p className={styles.source}>
+          장소 자료 ©{' '}
+          <a
+            href="https://www.openstreetmap.org/copyright"
+            target="_blank"
+            rel="noreferrer"
+          >
+            OpenStreetMap
+          </a>
+        </p>
+
         {state.status === 'loading' && (
-          <StateMessage title="회사 목록을 불러오는 중이에요" />
+          <StateMessage title="위치를 찾는 중이에요" />
         )}
 
         {state.status === 'error' && (
           <StateMessage
-            title="회사 목록을 불러오지 못했어요"
+            title="위치를 불러오지 못했어요"
             description={LABELS.ERROR_DESCRIPTION}
             action={
               <button type="button" onClick={handleRetry}>
@@ -114,10 +140,10 @@ export function LocationPage() {
 
         {state.status === 'ready' && state.companies.length === 0 && (
           <StateMessage
-            title="검색한 회사를 찾지 못했어요"
-            description="검색어를 지우면 전체 회사를 다시 볼 수 있어요."
+            title="검색한 위치를 찾지 못했어요"
+            description="두 글자 이상으로, 가까운 역이나 동네 이름을 찾아보세요."
             action={
-              <button type="button" onClick={() => setKeyword('')}>
+              <button type="button" onClick={() => handleKeywordChange('')}>
                 검색어 지우기
               </button>
             }
@@ -126,7 +152,9 @@ export function LocationPage() {
 
         {state.status === 'ready' && state.companies.length > 0 && (
           <fieldset className={styles.list}>
-            <legend className={styles.legend}>회사 목록</legend>
+            <legend className={styles.legend}>
+              {keyword.trim() ? '검색 결과' : '시연용 회사'}
+            </legend>
             {state.companies.map((company) => (
               <label key={company.id} className={styles.option}>
                 <input
@@ -140,6 +168,9 @@ export function LocationPage() {
                 <span className={styles.optionText}>
                   <span className={styles.optionName}>{company.name}</span>
                   <span className={styles.optionRegion}>{company.region}</span>
+                  {company.isDemo && (
+                    <span className={styles.demo}>{LABELS.DEMO_DATA}</span>
+                  )}
                 </span>
                 <svg
                   className={styles.check}
@@ -158,8 +189,8 @@ export function LocationPage() {
       <div className={styles.cta}>
         <p className={styles.selection} aria-live="polite">
           {selected
-            ? `선택한 회사: ${selected.name}`
-            : '회사를 선택하면 지도를 볼 수 있어요.'}
+            ? `선택한 위치: ${selected.name}`
+            : '위치를 선택하면 지도를 볼 수 있어요.'}
         </p>
         <button
           type="submit"

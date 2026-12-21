@@ -42,20 +42,23 @@ export type LandingVariant = 'A' | 'B'
 // 예시 데이터(src/mocks/*.json)에 들어가는 원본 모양
 // ---------------------------------------------------------------------------
 
-/** 회사 (위치 선택용) — companies.json */
+/** 회사 (위치 선택용) — companies.json 또는 검색한 실제 장소 */
 export interface Company {
   id: Id
   name: string
   region: string
   lat: number
   lng: number
+  /** 시연용 회사면 true, 검색한 실제 장소면 false */
+  isDemo: boolean
 }
 
 /** 식당 원본 — restaurants.json. 거리 · 가격 · 점수는 여기 넣지 않는다 (통로가 계산). */
 export interface RestaurantRecord {
   id: Id
   name: string
-  category: Category
+  /** 모르면 null ("미확인") */
+  category: Category | null
   region: string
   lat: number
   lng: number
@@ -70,7 +73,7 @@ export interface RestaurantRecord {
   kidsPolicy: Policy | null
   petPolicy: Policy | null
   smokingArea: boolean | null
-  /** 예시 데이터는 항상 true */
+  /** 예시 데이터는 true, 오픈스트리트맵의 실제 식당은 false */
   isDemo: boolean
   updatedAt: IsoDateTime
 }
@@ -131,7 +134,8 @@ export interface User {
 export interface RestaurantCard {
   id: Id
   name: string
-  category: Category
+  /** 모르면 null ("미확인") */
+  category: Category | null
   region: string
   lat: number
   lng: number

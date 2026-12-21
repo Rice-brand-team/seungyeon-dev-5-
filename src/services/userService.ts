@@ -87,7 +87,10 @@ export const userService = {
   async getFavorites(companyId?: Id): Promise<ApiResponse<RestaurantCard[]>> {
     const user = requireSessionUser()
     return {
-      data: getRestaurantCardsByIds(readFavoriteIds(user.id), companyId),
+      data: await getRestaurantCardsByIds(
+        readFavoriteIds(user.id),
+        companyId,
+      ),
     }
   },
 
@@ -100,7 +103,7 @@ export const userService = {
   /** 찜하기. 이미 찜한 식당이면 그대로 둔다 (중복으로 담기지 않는다). */
   async addFavorite(restaurantId: Id): Promise<ApiResponse<{ isFavorite: true }>> {
     const user = requireSessionUser()
-    assertRestaurantExists(restaurantId)
+    await assertRestaurantExists(restaurantId)
     const current = readFavoriteIds(user.id)
     if (!current.includes(restaurantId)) {
       writeFavoriteIds(user.id, [restaurantId, ...current])

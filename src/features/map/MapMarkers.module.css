@@ -64,6 +64,31 @@
   box-shadow: var(--bj-shadow-2);
 }
 
+/* 점은 14px로 보이고, 누를 수 있는 영역은 24px (빽빽한 곳에서 옆 점을 가리지 않게) */
+.dot {
+  position: relative;
+  display: block;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 2px solid var(--bj-white);
+  border-radius: var(--bj-radius-full);
+  background-color: var(--bj-orange-500);
+  box-shadow: var(--bj-shadow-2);
+  cursor: pointer;
+}
+
+.dot::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+}
+
+.dot:hover,
+.dot:focus-visible {
+  background-color: var(--bj-orange-700);
+}
+
 .srOnly {
   position: absolute;
   width: 1px;
