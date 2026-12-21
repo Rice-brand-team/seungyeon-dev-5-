@@ -1,0 +1,66 @@
+.searchBar {
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 2px 0 0;
+  display: flex;
+  align-items: center;
+  gap: var(--bj-space-2);
+  border: 1px solid var(--bj-border-default);
+  border-radius: var(--bj-radius-m);
+  background-color: var(--bj-bg-subtle);
+  transition:
+    background-color var(--bj-dur-base) var(--bj-ease),
+    border-color var(--bj-dur-base) var(--bj-ease);
+}
+
+.searchBar:focus-within {
+  border: 1.5px solid var(--bj-border-focus);
+  outline: 2px solid var(--bj-border-focus);
+  outline-offset: 2px;
+  background-color: var(--bj-bg-canvas);
+}
+
+.searchIcon {
+  flex: 0 0 auto;
+  margin-left: var(--bj-space-3);
+  color: var(--bj-text-secondary);
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--bj-text-primary);
+}
+
+.input::placeholder {
+  color: var(--bj-text-placeholder);
+}
+
+.submitButton {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--bj-radius-s);
+  background-color: var(--bj-fill-primary);
+  color: var(--bj-text-on-primary);
+  cursor: pointer;
+  transition: background-color var(--bj-dur-base) var(--bj-ease);
+}
+
+.submitButton:hover {
+  background-color: var(--bj-fill-primary-hover);
+}
+
+.submitButton:active {
+  background-color: var(--bj-press-overlay);
+}

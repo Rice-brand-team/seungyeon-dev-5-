@@ -1,0 +1,332 @@
+/* ==========================================================================
+   1. Webfonts (Noonnu CDN — OFL 상업적 무료 사용 가능)
+   ========================================================================== */
+
+/* 메인 로고 전용: 카페24 써라운드 (https://noonnu.cc/font_page/669) */
+@font-face {
+  font-family: 'Cafe24Surround';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2105_2@1.0/Cafe24Ssurround.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 기본 UI/본문/제목 가변 폰트: 스위트 Variable (https://noonnu.cc/font_page/1150) */
+@font-face {
+  font-family: 'SweetVariable';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611030107@font-variable-1150/variable-1150/SUITE-Variable.woff2') format('woff2');
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 스위트 정적 폴백 (가변 폰트 미지원 환경 대비) */
+@font-face {
+  font-family: 'Sweet';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-2@1.0/SUITE-Light.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sweet';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-2@1.0/SUITE-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sweet';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-2@1.0/SUITE-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sweet';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-2@1.0/SUITE-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sweet';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-2@1.0/SUITE-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sweet';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-2@1.0/SUITE-ExtraBold.woff2') format('woff2');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sweet';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-2@1.0/SUITE-Heavy.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ==========================================================================
+   2. Design Tokens (:root — Light Mode Default)
+   ========================================================================== */
+:root {
+  color-scheme: light;
+
+  /* Font Families */
+  --bj-font-logo: 'Cafe24Surround', 'SweetVariable', 'Sweet', sans-serif;
+  --bj-font-ui: 'SweetVariable', 'Sweet', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+
+  /* Brand Palette */
+  --bj-amber-500: #F5A623;
+  --bj-amber-600: #DF8E0E;
+  --bj-amber-400: #F8BE56;
+  --bj-amber-200: #FDE4B4;
+  --bj-amber-100: #FEF1D8;
+  --bj-amber-50: #FFF7ED;
+
+  --bj-orange-500: #E67E22;
+  --bj-orange-600: #C9640E;
+  --bj-orange-700: #A84F08;
+  --bj-orange-50: #FFF1E6;
+
+  /* Neutral Greyscale */
+  --bj-grey-900: #222222;
+  --bj-grey-800: #383634;
+  --bj-grey-700: #57534E;
+  --bj-grey-600: #76716B;
+  --bj-grey-500: #958F88;
+  --bj-grey-400: #B5AFA8;
+  --bj-grey-300: #D4CFC9;
+  --bj-grey-200: #E8E4DF;
+  --bj-grey-100: #F5F3F0;
+  --bj-grey-50: #FAF9F7;
+  --bj-white: #FFFFFF;
+
+  /* Semantic Palette */
+  --bj-red-500: #E5484D;
+  --bj-red-50: #FDECEC;
+  --bj-green-500: #1F8A5B;
+  --bj-green-50: #E8F7F0;
+  --bj-blue-500: #2E7CF6;
+  --bj-blue-50: #EBF3FF;
+
+  /* Semantic Role Tokens */
+  --bj-bg-canvas: var(--bj-white);
+  --bj-bg-surface: var(--bj-amber-50);
+  --bj-bg-layered: var(--bj-white);
+  --bj-bg-float: var(--bj-white);
+  --bj-bg-subtle: var(--bj-grey-100);
+  --bj-bg-overlay: rgba(24, 24, 24, 0.52);
+  --bj-press-overlay: rgba(24, 24, 24, 0.14);
+
+  --bj-text-primary: var(--bj-grey-900);
+  --bj-text-secondary: var(--bj-grey-700);
+  --bj-text-tertiary: rgba(34, 34, 34, 0.56);
+  --bj-text-placeholder: rgba(34, 34, 34, 0.30);
+  --bj-text-accent: var(--bj-orange-600);
+  --bj-text-on-primary: var(--bj-grey-900);
+  --bj-text-on-dark: var(--bj-white);
+
+  --bj-fill-primary: var(--bj-amber-500);
+  --bj-fill-primary-hover: var(--bj-amber-600);
+  --bj-fill-accent: var(--bj-orange-500);
+  --bj-fill-accent-hover: var(--bj-orange-600);
+  --bj-fill-secondary: var(--bj-grey-100);
+  --bj-fill-brand-weak: var(--bj-amber-50);
+
+  --bj-border-default: var(--bj-grey-200);
+  --bj-border-subtle: rgba(34, 34, 34, 0.08);
+  --bj-border-strong: var(--bj-grey-300);
+  --bj-border-focus: var(--bj-orange-500);
+  --bj-border-brand: var(--bj-amber-200);
+
+  /* Spacing (4px base, 8px primary rhythm) */
+  --bj-space-1: 4px;
+  --bj-space-2: 8px;
+  --bj-space-3: 12px;
+  --bj-space-4: 16px;
+  --bj-space-5: 20px;
+  --bj-space-6: 24px;
+  --bj-space-7: 28px;
+  --bj-space-8: 32px;
+  --bj-space-10: 40px;
+  --bj-space-12: 48px;
+  --bj-space-16: 64px;
+
+  /* Radius */
+  --bj-radius-xs: 4px;
+  --bj-radius-s: 8px;
+  --bj-radius-m: 12px;
+  --bj-radius-l: 14px;
+  --bj-radius-xl: 16px;
+  --bj-radius-2xl: 20px;
+  --bj-radius-3xl: 24px;
+  --bj-radius-full: 999px;
+
+  /* Elevation */
+  --bj-shadow-1: 0 1px 2px rgba(34, 34, 34, 0.05), 0 1px 1px rgba(34, 34, 34, 0.04);
+  --bj-shadow-2: 0 4px 12px rgba(34, 34, 34, 0.07), 0 1px 2px rgba(34, 34, 34, 0.04);
+  --bj-shadow-3: 0 12px 32px rgba(34, 34, 34, 0.12), 0 2px 6px rgba(34, 34, 34, 0.06);
+  --bj-shadow-toast: 0 8px 24px rgba(34, 34, 34, 0.16);
+  --bj-shadow-sheet: 0 -2px 12px rgba(34, 34, 34, 0.07);
+
+  /* Motion */
+  --bj-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --bj-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --bj-dur-fast: 120ms;
+  --bj-dur-base: 200ms;
+  --bj-dur-slow: 320ms;
+
+  /* Opacity */
+  --bj-disabled-opacity: 0.30;
+}
+
+/* ==========================================================================
+   3. Dark Mode Tokens ([data-theme="dark"] + OS 다크 모드 자동 대응)
+   ========================================================================== */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bj-bg-canvas: #181715;
+  --bj-bg-surface: #2C2217;
+  --bj-bg-layered: #22201D;
+  --bj-bg-float: #2B2824;
+  --bj-bg-subtle: #292623;
+  --bj-bg-overlay: rgba(0, 0, 0, 0.68);
+  --bj-press-overlay: rgba(255, 255, 255, 0.10);
+
+  --bj-text-primary: #F5F3F0;
+  --bj-text-secondary: #C5BFB8;
+  --bj-text-tertiary: rgba(245, 243, 240, 0.58);
+  --bj-text-placeholder: rgba(245, 243, 240, 0.34);
+  --bj-text-accent: #F59B42;
+  --bj-text-on-primary: #222222;
+  --bj-text-on-dark: #F5F3F0;
+
+  --bj-fill-primary: #F7B038;
+  --bj-fill-primary-hover: #E59A1C;
+  --bj-fill-accent: #F59B42;
+  --bj-fill-accent-hover: #E67E22;
+  --bj-fill-secondary: #292623;
+  --bj-fill-brand-weak: #2C2217;
+
+  --bj-border-default: #35322E;
+  --bj-border-subtle: rgba(255, 255, 255, 0.08);
+  --bj-border-strong: #524D47;
+  --bj-border-focus: #F59B42;
+  --bj-border-brand: #634622;
+
+  --bj-red-500: #F26469;
+  --bj-red-50: #381D1E;
+  --bj-green-500: #34B37B;
+  --bj-green-50: #173024;
+  --bj-blue-500: #5B9BFF;
+  --bj-blue-50: #19283D;
+
+  --bj-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.32), 0 1px 1px rgba(0, 0, 0, 0.24);
+  --bj-shadow-2: 0 4px 12px rgba(0, 0, 0, 0.40), 0 1px 2px rgba(0, 0, 0, 0.28);
+  --bj-shadow-3: 0 12px 32px rgba(0, 0, 0, 0.56), 0 2px 6px rgba(0, 0, 0, 0.36);
+  --bj-shadow-toast: 0 8px 24px rgba(0, 0, 0, 0.52);
+  --bj-shadow-sheet: 0 -2px 16px rgba(0, 0, 0, 0.44);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --bj-bg-canvas: #181715;
+    --bj-bg-surface: #2C2217;
+    --bj-bg-layered: #22201D;
+    --bj-bg-float: #2B2824;
+    --bj-bg-subtle: #292623;
+    --bj-bg-overlay: rgba(0, 0, 0, 0.68);
+    --bj-press-overlay: rgba(255, 255, 255, 0.10);
+
+    --bj-text-primary: #F5F3F0;
+    --bj-text-secondary: #C5BFB8;
+    --bj-text-tertiary: rgba(245, 243, 240, 0.58);
+    --bj-text-placeholder: rgba(245, 243, 240, 0.34);
+    --bj-text-accent: #F59B42;
+    --bj-text-on-primary: #222222;
+    --bj-text-on-dark: #F5F3F0;
+
+    --bj-fill-primary: #F7B038;
+    --bj-fill-primary-hover: #E59A1C;
+    --bj-fill-accent: #F59B42;
+    --bj-fill-accent-hover: #E67E22;
+    --bj-fill-secondary: #292623;
+    --bj-fill-brand-weak: #2C2217;
+
+    --bj-border-default: #35322E;
+    --bj-border-subtle: rgba(255, 255, 255, 0.08);
+    --bj-border-strong: #524D47;
+    --bj-border-focus: #F59B42;
+    --bj-border-brand: #634622;
+
+    --bj-red-500: #F26469;
+    --bj-red-50: #381D1E;
+    --bj-green-500: #34B37B;
+    --bj-green-50: #173024;
+    --bj-blue-500: #5B9BFF;
+    --bj-blue-50: #19283D;
+
+    --bj-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.32), 0 1px 1px rgba(0, 0, 0, 0.24);
+    --bj-shadow-2: 0 4px 12px rgba(0, 0, 0, 0.40), 0 1px 2px rgba(0, 0, 0, 0.28);
+    --bj-shadow-3: 0 12px 32px rgba(0, 0, 0, 0.56), 0 2px 6px rgba(0, 0, 0, 0.36);
+    --bj-shadow-toast: 0 8px 24px rgba(0, 0, 0, 0.52);
+    --bj-shadow-sheet: 0 -2px 16px rgba(0, 0, 0, 0.44);
+  }
+}
+
+/* ==========================================================================
+   4. Google Material Symbols Rounded (오픈소스 Apache-2.0)
+   ========================================================================== */
+.material-symbols-rounded {
+  font-family: 'Material Symbols Rounded';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  color: currentColor;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.material-symbols-rounded--filled {
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+.material-symbols-rounded--sm {
+  font-size: 16px;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+}
+
+.material-symbols-rounded--md {
+  font-size: 20px;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+}
+
+.material-symbols-rounded--lg {
+  font-size: 24px;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}

@@ -1,0 +1,122 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 64px;
+  border-bottom: 1px solid var(--bj-border-default);
+  background-color: var(--bj-bg-canvas);
+}
+
+.inner {
+  width: min(1200px, 100%);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 var(--bj-space-6);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bj-space-4);
+}
+
+.brand {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--bj-text-primary);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--bj-space-2);
+}
+
+.locationButton,
+.loginButton {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bj-text-primary);
+  border-radius: var(--bj-radius-full);
+  transition:
+    background-color var(--bj-dur-base) var(--bj-ease),
+    color var(--bj-dur-base) var(--bj-ease);
+}
+
+.locationButton {
+  max-width: 220px;
+  gap: var(--bj-space-1);
+  padding: 0 var(--bj-space-3);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.locationButton .material-symbols-rounded {
+  color: var(--bj-text-accent);
+}
+
+.locationText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.loginButton {
+  width: 44px;
+  padding: 0;
+  background-color: var(--bj-fill-secondary);
+}
+
+.locationButton:hover,
+.loginButton:hover {
+  background-color: var(--bj-bg-subtle);
+}
+
+.locationButton:active,
+.loginButton:active {
+  background-color: var(--bj-press-overlay);
+}
+
+.locationButton:focus-visible,
+.loginButton:focus-visible,
+.brand:focus-visible {
+  outline: 2px solid var(--bj-border-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .header {
+    height: 56px;
+  }
+
+  .inner {
+    padding: 0 var(--bj-space-4);
+  }
+
+  .brand {
+    font-size: 20px;
+  }
+
+  .locationButton {
+    width: 44px;
+    padding: 0;
+  }
+
+  .locationText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}

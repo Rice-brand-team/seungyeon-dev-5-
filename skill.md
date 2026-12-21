@@ -1,3 +1,11 @@
+---
+doc_id: bapjallal-skill-rules
+doc_role: ai-master-rules
+version: "1.0.0"
+cache_policy: static-prefix-first
+---
+<!-- AI Prompt Cache Prefix: 이 블록과 아래 문서 원문은 정적 최상위 규칙서입니다. 상단을 수정하지 말고 파트별 변동 지시는 별도 프롬프트 뒤에 추가하세요. -->
+
 # skill.md — 밥잘알 AI 작업 규칙서
 
 > **이 문서는 AI가 읽는 문서다.** 팀원 5명이 각자 AI와 코딩해도 같은 모양의 코드가 나오게 하려고 만들었다.
@@ -65,10 +73,10 @@
 
 | 우선 | 문서 | 내용 | 읽어야 할 때 |
 |---|---|---|---|
-| 1 | 통합 설계 계약서 v2 | 데이터 항목 이름 · 주소 · 걸러 보기/점수/정렬 규칙 · 테스트 12개(TC-01~12) | 데이터를 다루거나 화면을 연결할 때 항상 |
-| 2 | 프론트엔드 개발 가이드 | 폴더 구조 · 공통 부품 입력값 · 디자인 토큰 · QA 체크리스트 10개 | 화면과 부품을 만들 때 |
-| 3 | `design.md` 등 디자인 문서 3개 | 화면 디자인 | 화면 모양을 정할 때 |
-| 4 | 서비스 기획서(PRD) | 서비스 목표 · 범위 · 우선순위 | 범위가 헷갈릴 때 |
+| 1 | `docs/밥잘알_AI공동개발_통합설계계약서_v2.md` | 데이터 항목 이름 · 주소 · 걸러 보기/점수/정렬 규칙 · 테스트 12개(TC-01~12) | 데이터를 다루거나 화면을 연결할 때 항상 |
+| 2 | `docs/frontend/밥잘알_프론트엔드_개발가이드.md` | 폴더 구조 · 공통 부품 입력값 · 디자인 토큰 · QA 체크리스트 10개 | 화면과 부품을 만들 때 |
+| 3 | `docs/frontend/design/` (`DESIGN.md`, `STYLE_GUIDE.md`, `UI_GUIDELINES.md`, `UX_PRINCIPLES.md`, `bapjallal.md`, `toss.md`) | 디자인 철학 · 브랜드 컬러(라이트/다크) · 웹폰트 · CSS/스타일 컨벤션 · 레이아웃/반응형 · UX/마이크로카피 · Figma MCP 원본 보존 규칙 | 화면 모양·카피·스타일을 정할 때 |
+| 4 | `docs/밥잘알_서비스기획서_수정본.md` | 서비스 목표 · 범위 · 우선순위 | 범위가 헷갈릴 때 |
 | 5 | 파트 분담 | 누가 무엇을 맡는지, 파트별 확인 기준 | 시작할 때 |
 | — | `docs/CONTRIBUTING.md` | 브랜치 · 커밋 · PR 등 사람이 지킬 협업 규칙 | 커밋 · PR을 도울 때 |
 
@@ -203,7 +211,7 @@ docs/                  문서
 | surface | `#FFF7ED` | 카드 · 강조 영역 |
 | radius | 12px | 카드 · 입력칸 모서리 |
 | spacing | 8px 단위 | 8 / 16 / 24 / 32px |
-| font | Pretendard → Noto Sans KR → sans-serif | |
+| font | ~~Pretendard → Noto Sans KR → sans-serif~~ → 로고: `Cafe24Surround`, UI/본문: `SweetVariable` (`Sweet`) → `Noto Sans KR` → `sans-serif` (2026-12-20, `docs/bapjallal.md` 반영) | 아이콘: Google Material Symbols Rounded, 다크모드(`data-theme="dark"`) 지원 |
 
 - 휴대폰 360px · 태블릿 768px · 컴퓨터 1280px에서 잘림과 가로 스크롤이 없어야 한다. 휴대폰은 카드 1열 + 아래쪽 탭.
 - 버튼 최소 높이 44px, 포커스 표시, 입력칸 라벨, 이미지 대체 글.
