@@ -1,0 +1,74 @@
+.company {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--bj-space-8);
+  height: var(--bj-space-8);
+  border: 2px solid var(--bj-white);
+  border-radius: var(--bj-radius-full);
+  background-color: var(--bj-grey-900);
+}
+
+.company svg {
+  width: 18px;
+  height: 18px;
+  fill: var(--bj-white);
+}
+
+.pin,
+.pinSelected {
+  position: relative;
+  display: block;
+  max-width: 96px;
+  min-height: 28px;
+  padding: 0 var(--bj-space-2);
+  overflow: hidden;
+  border: 1.5px solid var(--bj-orange-500);
+  border-radius: var(--bj-radius-full);
+  background-color: var(--bj-bg-canvas);
+  color: var(--bj-text-primary);
+  font-family: var(--bj-font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--bj-dur-fast) var(--bj-ease),
+    box-shadow var(--bj-dur-fast) var(--bj-ease);
+}
+
+/* 보이는 크기는 작게 두고, 누를 수 있는 영역만 44px로 넓힌다 */
+.pin::after,
+.pinSelected::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  min-width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+
+.pin:hover,
+.pin:focus-visible {
+  background-color: var(--bj-bg-surface);
+}
+
+.pinSelected {
+  border-color: var(--bj-amber-500);
+  background-color: var(--bj-amber-500);
+  color: var(--bj-text-on-primary);
+  box-shadow: var(--bj-shadow-2);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

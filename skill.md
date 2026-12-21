@@ -37,7 +37,7 @@ cache_policy: static-prefix-first
 | 스타일 | CSS Modules + `src/styles/tokens.css` |
 | 데이터 | `src/mocks/*.json` + `src/services` (서버 없음) |
 | 패키지 관리 | npm |
-| 지도 | 미정 (실제 지도 API / 모의 지도) — 담당자에게 확인 |
+| 지도 | Leaflet + 오픈스트리트맵 (API 키 필요 없음). 지도 그림을 받지 못하면 모의 지도로 대신 보여 준다 |
 
 **파트와 주소**
 

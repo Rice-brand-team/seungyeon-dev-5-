@@ -1,0 +1,217 @@
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bj-space-5);
+  padding: var(--bj-space-6) var(--bj-space-4);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--bj-space-2);
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.description {
+  color: var(--bj-text-secondary);
+}
+
+.demo {
+  padding: 0 var(--bj-space-2);
+  border-radius: var(--bj-radius-s);
+  background-color: var(--bj-blue-50);
+  color: var(--bj-blue-500);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bj-space-2);
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.input {
+  width: 100%;
+  height: 48px;
+  padding: 0 var(--bj-space-4);
+  border: 1px solid var(--bj-border-default);
+  border-radius: var(--bj-radius-m);
+  background-color: var(--bj-bg-subtle);
+  font-size: 16px;
+}
+
+.input::placeholder {
+  color: var(--bj-text-placeholder);
+}
+
+.input:focus {
+  outline: none;
+  border: 1.5px solid var(--bj-border-focus);
+  background-color: var(--bj-bg-canvas);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--bj-border-focus) 16%, transparent);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bj-space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: var(--bj-space-2);
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--bj-space-3);
+  min-height: 64px;
+  padding: var(--bj-space-3) var(--bj-space-4);
+  border: 1px solid var(--bj-border-default);
+  border-radius: var(--bj-radius-xl);
+  background-color: var(--bj-bg-layered);
+  cursor: pointer;
+  transition:
+    background-color var(--bj-dur-fast) var(--bj-ease),
+    border-color var(--bj-dur-fast) var(--bj-ease);
+}
+
+.option:hover {
+  border-color: var(--bj-border-brand);
+}
+
+.option:has(.radio:checked) {
+  border-color: var(--bj-orange-500);
+  background-color: var(--bj-bg-surface);
+}
+
+.option:has(.radio:focus-visible) {
+  outline: 2px solid var(--bj-border-focus);
+  outline-offset: 2px;
+}
+
+/* 라디오 버튼은 보이지 않게 두고 카드 전체를 누르게 한다 (키보드로는 그대로 고를 수 있다) */
+.radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.optionText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.optionName {
+  font-size: 17px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.optionRegion {
+  color: var(--bj-text-secondary);
+  font-size: 13px;
+}
+
+.check {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  fill: var(--bj-orange-600);
+  visibility: hidden;
+}
+
+.option:has(.radio:checked) .check {
+  visibility: visible;
+}
+
+.cta {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bj-space-2);
+  padding: var(--bj-space-3) var(--bj-space-4)
+    calc(var(--bj-space-4) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--bj-border-subtle);
+  background-color: var(--bj-bg-canvas);
+}
+
+.selection {
+  color: var(--bj-text-secondary);
+  font-size: 13px;
+  text-align: center;
+}
+
+.primary,
+.secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  border: 0;
+  cursor: pointer;
+  transition: background-color var(--bj-dur-fast) var(--bj-ease);
+}
+
+.primary {
+  min-height: 56px;
+  border-radius: var(--bj-radius-xl);
+  background-color: var(--bj-fill-primary);
+  color: var(--bj-text-on-primary);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.primary:hover:not(:disabled) {
+  background-color: var(--bj-fill-primary-hover);
+}
+
+.primary:disabled {
+  opacity: var(--bj-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.secondary {
+  min-height: 44px;
+  border-radius: var(--bj-radius-m);
+  background-color: var(--bj-fill-secondary);
+  color: var(--bj-text-primary);
+  font-size: 15px;
+  font-weight: 600;
+}
