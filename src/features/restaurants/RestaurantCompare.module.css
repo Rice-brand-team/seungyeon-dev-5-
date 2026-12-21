@@ -1,0 +1,183 @@
+.wrapper {
+  border: 1px solid var(--bj-border-default);
+  border-radius: var(--bj-radius-xl);
+  background-color: var(--bj-bg-layered);
+  overflow: hidden;
+}
+
+.scrollArea {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  min-width: 520px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.th,
+.rowHeader,
+.td {
+  padding: var(--bj-space-3) var(--bj-space-4);
+  border-bottom: 1px solid var(--bj-border-default);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.table tbody tr:last-child .rowHeader,
+.table tbody tr:last-child .td {
+  border-bottom: 0;
+}
+
+.stickyCol {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: 104px;
+  background-color: var(--bj-bg-subtle);
+  border-right: 1px solid var(--bj-border-default);
+}
+
+.th {
+  background-color: var(--bj-bg-subtle);
+  color: var(--bj-text-primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.rowHeader {
+  color: var(--bj-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.td {
+  color: var(--bj-text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  background-color: var(--bj-bg-layered);
+}
+
+.colHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--bj-space-2);
+}
+
+.colTitleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.category {
+  color: var(--bj-text-tertiary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.restaurantName {
+  color: var(--bj-text-primary);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  word-break: keep-all;
+}
+
+.removeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -8px -8px -8px 0;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: var(--bj-radius-full);
+  background-color: transparent;
+  color: var(--bj-text-tertiary);
+  cursor: pointer;
+}
+
+.removeButton:hover {
+  background-color: var(--bj-bg-canvas);
+  color: var(--bj-text-primary);
+}
+
+.bestCell {
+  background-color: var(--bj-bg-surface);
+}
+
+.bestCell .cellMain {
+  color: var(--bj-text-accent);
+  font-weight: 700;
+}
+
+.cellStack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.cellMain {
+  font-weight: 700;
+  color: var(--bj-text-primary);
+}
+
+.cellSub {
+  color: var(--bj-text-secondary);
+  font-size: 12px;
+}
+
+.bestTag {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 2px;
+  padding: 2px 6px;
+  border: 1px solid var(--bj-border-brand);
+  border-radius: var(--bj-radius-xs);
+  background-color: var(--bj-fill-brand-weak);
+  color: var(--bj-text-accent);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.unknownText {
+  color: var(--bj-text-tertiary);
+}
+
+.detailButton {
+  min-height: 44px;
+  width: 100%;
+  padding: 0 var(--bj-space-3);
+  border: 0;
+  border-radius: var(--bj-radius-m);
+  background-color: var(--bj-fill-primary);
+  color: var(--bj-text-on-primary);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--bj-dur-base) var(--bj-ease);
+}
+
+.detailButton:hover {
+  background-color: var(--bj-fill-primary-hover);
+}

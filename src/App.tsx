@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Header } from './components/common/Header'
 import { SearchBar } from './components/common/SearchBar'
+import { ComparePage } from './pages/ComparePage'
+import { RestaurantListPage } from './pages/RestaurantListPage'
 import './App.css'
 
 function App() {
   const [path, setPath] = useState(window.location.pathname)
+  const [search, setSearch] = useState(window.location.search)
   const [query, setQuery] = useState(
     () => new URLSearchParams(window.location.search).get('q') ?? '',
   )
@@ -12,6 +15,7 @@ function App() {
   useEffect(() => {
     const handlePopState = () => {
       setPath(window.location.pathname)
+      setSearch(window.location.search)
       setQuery(new URLSearchParams(window.location.search).get('q') ?? '')
     }
 
@@ -19,10 +23,13 @@ function App() {
     return () => window.removeEventListener('popstate', handlePopState)
   }, [])
 
-  const navigate = (nextPath: string) => {
-    window.history.pushState({}, '', nextPath)
-    setPath(window.location.pathname)
-    setQuery(new URLSearchParams(window.location.search).get('q') ?? '')
+  const navigate = (nextPath: string, options?: { replace?: boolean }) => {
+    if (options?.replace) {
+      window.history.replaceState({}, '', nextPath)
+    } else {
+      window.history.pushState({}, '', nextPath)
+    }
+    window.dispatchEvent(new PopStateEvent('popstate'))
   }
 
   const submitSearch = (value: string) => {
@@ -48,7 +55,7 @@ function App() {
           <button
             className="hero-cta"
             type="button"
-            onClick={() => navigate('/location')}
+            onClick={() => navigate('/restaurants')}
           >
             1km 맛집 바로 보기
           </button>
@@ -62,11 +69,23 @@ function App() {
       </main>
     )
   } else if (path === '/restaurants') {
+    page = <RestaurantListPage search={search} onNavigate={navigate} />
+  } else if (path === '/compare') {
+    page = <ComparePage search={search} onNavigate={navigate} />
+  } else if (path.startsWith('/restaurants/')) {
+    const restaurantId = path.slice('/restaurants/'.length)
     page = (
-      <main className="app-main app-placeholder" aria-label="맛집 검색 페이지">
+      <main className="app-main app-placeholder" aria-label="식당 상세 페이지">
         <section className="restaurant-search">
-          <h1>맛집</h1>
-          <SearchBar value={query} onChange={setQuery} onSubmit={submitSearch} />
+          <h1>식당 상세 (파트 6 연결 예정)</h1>
+          <p>restaurantId: {restaurantId}</p>
+          <button
+            className="hero-cta"
+            type="button"
+            onClick={() => window.history.back()}
+          >
+            목록으로 돌아가기
+          </button>
         </section>
       </main>
     )
