@@ -1,0 +1,41 @@
+귀훈님 작성 문서 입니다.
+
+# 밥잘알 (BapJallal) 업데이트 내역 (CHANGELOG)
+
+> **팀원 공유용 변경 이력**
+> 모든 팀원이 한눈에 파악할 수 있도록 **무슨 기능을 / 언제 / 왜** 업데이트했는지 시간순으로 정리합니다.
+
+---
+
+## 2026-12-20 (`feature/part-1-setup`)
+
+### 1. React + TypeScript + Vite 프론트엔드 기본 환경 세팅 (`chore`)
+- **무엇을**: React, TypeScript, Vite, ESLint/Oxlint 기본 프로젝트 설정 및 `src/`, `public/` 초기 구조를 구성했습니다.
+- **왜**: 8개 파트가 동일한 개발 환경(`npm run dev`, `npm run build`)에서 충돌 없이 병렬 개발을 시작할 수 있도록 공통 기반을 마련했습니다.
+- **주요 파일**: `package.json`, `vite.config.ts`, `tsconfig*.json`, `index.html`, `src/main.tsx`, `src/App.tsx`
+
+### 2. 밥잘알 전역 디자인 토큰 CSS 구축 (`design`)
+- **무엇을**: 브랜드 컬러(`#F5A623` / `#E67E22` / `#FFF7ED`), 라이트/다크 모드 토큰(`--bj-*`), 웹폰트(`Cafe24Surround`, `SweetVariable`), Google Material Symbols Rounded 아이콘 규칙을 `src/styles/tokens.css`에 선언했습니다.
+- **왜**: 모든 파트에서 임의의 HEX 색상 하드코딩을 막고, 한 곳의 토큰만 참조해 일관된 UI와 다크 모드를 자동으로 맞추기 위해서입니다.
+- **주요 파일**: `src/styles/tokens.css`
+
+### 3. 기획서 · 통합 설계 계약서 · 프론트엔드 개발 가이드 정리 (`docs`)
+- **무엇을**: 서비스 기획서, 통합 설계 계약서 v2.0, 프론트엔드 개발 가이드를 `docs/` 및 `docs/frontend/` 아래로 정리했습니다.
+- **왜**: 팀원 5명이 각자 AI와 작업하더라도 동일한 데이터 키(`restaurantId`, `userId`), 라우트, 필터/점수 규칙, 테스트 기준(TC-01~12)을 따르게 하기 위해서입니다.
+- **주요 파일**:
+  - `docs/밥잘알_서비스기획서_수정본.md`
+  - `docs/밥잘알_AI공동개발_통합설계계약서_v2.md`
+  - `docs/frontend/밥잘알_프론트엔드_개발가이드.md`
+
+### 4. 디자인 문서 4종 신설 · 폴더 구조화 · Figma MCP 원본 보존 규칙 (`docs`)
+- **무엇을**:
+  - 디자인 문서를 `docs/frontend/design/` 폴더로 통합하고, 역할별로 `DESIGN.md`, `STYLE_GUIDE.md`, `UI_GUIDELINES.md`, `UX_PRINCIPLES.md` 4개 문서를 새로 작성했습니다.
+  - 모든 디자인 문서 상단에 **AI 프롬프트 캐싱 프리픽스(`cache_policy: static-prefix-first`)**를 적용했습니다.
+  - `bapjallal.md`와 `DESIGN.md`에 **Figma MCP 자동 연결 지침**과 **원본 Figma 파일 직접 수정 금지(반드시 본인 계정으로 복제 후 작업)** 규칙을 추가했습니다.
+  - `skill.md`의 하위 문서 경로 표를 새 폴더 구조에 맞게 업데이트했습니다.
+- **왜**:
+  - AI 에이전트가 디자인 철학·CSS 규칙·레이아웃·마이크로카피를 빠르고 정확하게 읽고(프롬프트 캐시 효율 극대화), 팀원이 원본 Figma 디자인 시스템을 실수로 덮어쓰는 사고를 방지하기 위해서입니다.
+- **공식 Figma 원본 (보기·복제 전용)**: https://www.figma.com/design/xZgsQadej1tS3FyzwgYik3
+  - `01 Foundations` (Variables 91개, Text/Effect Styles, 공식 로고 아이콘)
+  - `02 Components` (심플·Anti-Slop 공통 컴포넌트 11종 + `BrandLogo`)
+  - `03 Domain & Landing Draft` (도메인·오버레이 컴포넌트 13종 + Landing A 확정안 Mobile/Desktop + 나머지 10개 전체 화면 초안)
