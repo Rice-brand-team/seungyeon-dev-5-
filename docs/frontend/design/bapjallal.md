@@ -625,7 +625,7 @@ AI가 스타일을 작성할 때는 아래 `@font-face`와 `:root` CSS Custom Pr
 - **`BottomCTA`**: 모바일 최하단 고정 `56px` 버튼(좌우 `16px` 패딩, 상단 `28px` `white → transparent` 보호 그라디언트, `env(safe-area-inset-bottom)` 대응). 버튼 라벨은 일어날 일을 직접 말한다(예: `1km 맛집 보기`, `2개 식당 비교하기`, `후기 등록하기`).
 
 ### 6.2 `Header` & `BottomNav` (파트 2 소유)
-- **`Header` (`TopBar`)**: 높이 `56px`, 배경 `--bj-white`, 하단 `1px solid var(--bj-border-default)`. 좌측에 `Cafe24Surround` 로고(`밥잘알`), 중앙 또는 하단에 `SearchBar`, 우측에 현재 설정된 회사 위치 칩 및 마이페이지 진입 버튼.
+- **`Header` (`TopBar`)**: 높이 `56px`, 배경 `--bj-white`, 하단 `1px solid var(--bj-border-default)`. 좌측에 `Cafe24Surround` 로고(`밥잘알`), 우측에 현재 설정된 회사 위치 칩 및 마이페이지 진입 버튼을 둔다. 검색창은 헤더 안에 넣지 않고, 랜딩 화면에서 헤더 바로 아래 히어로 영역에 Primary CTA와 함께 배치한다.
 - **`BottomNav`**: 모바일(`≤ 767px`) 하단 고정, 높이 `60px` + safe-area, 4개 내외 핵심 탭(`지도`, `맛집`, `비교`, `마이`). 활성 탭은 `--bj-orange-600` 텍스트 + 채워진/강조 아이콘, 비활성은 `--bj-grey-500`.
 
 ### 6.3 `SearchBar` & `TextField`

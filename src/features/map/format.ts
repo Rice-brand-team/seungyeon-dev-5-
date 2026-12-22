@@ -8,15 +8,8 @@ export function formatCategory(category: Category | null): string {
     : CATEGORY_LABELS[category]
 }
 
-export function formatPrice(priceKRW: number | null): string {
-  return priceKRW === null
-    ? LABELS.PRICE_UNKNOWN
-    : `${priceKRW.toLocaleString('ko-KR')}원`
-}
-
-export function formatDistance(distanceM: number | null): string {
-  return distanceM === null ? LABELS.DISTANCE_UNKNOWN : `${distanceM}m`
-}
+export { formatPriceKRW as formatPrice } from '../../utils/filters'
+export { formatDistanceM as formatDistance } from '../../utils/distance'
 
 /** 식당이 이보다 많으면 핀을 점으로 보여 준다 */
 const MAX_TEXT_PINS = 30

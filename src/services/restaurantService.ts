@@ -5,6 +5,7 @@
  *   GET /restaurants            → getAll(query)
  *   GET /restaurants/:id        → getById(id, companyId?)
  *   GET /restaurants/:id/menus  → getMenus(id)
+ *   (비교 화면용)               → getByIds(ids, companyId?)
  *   GET /ratings/methodology    → getRatingMethodology()
  *
  * 시연용 회사를 고르면 예시 식당, 실제 장소를 고르면 그 주변의 실제 식당이 나온다.
@@ -70,6 +71,7 @@ function toCard(record: RestaurantRecord, company: Company | null): RestaurantCa
     lng: record.lng,
     distanceM: company ? getDistanceM(company, record) : null,
     priceKRW: representativeMenu?.priceKRW ?? null,
+    representativeMenuName: representativeMenu?.name ?? null,
     maxTableCapacity: record.maxTableCapacity,
     soloFriendly: record.soloFriendly,
     hasRoom: record.hasRoom,
@@ -151,6 +153,14 @@ export const restaurantService = {
         updatedAt: record.updatedAt,
       },
     }
+  },
+
+  /** 식당 여러 곳을 받은 순서대로. 비교 화면에서 쓴다. 없는 ID는 건너뛴다. */
+  async getByIds(
+    restaurantIds: Id[],
+    companyId?: Id,
+  ): Promise<ApiResponse<RestaurantCard[]>> {
+    return { data: await getRestaurantCardsByIds(restaurantIds, companyId) }
   },
 
   /** 식당의 메뉴 전체 */

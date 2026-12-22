@@ -174,7 +174,7 @@
 
   .map {
     position: sticky;
-    top: var(--bj-space-6);
+    top: calc(var(--layout-header-height) + var(--bj-space-6));
     max-width: 720px;
   }
 }

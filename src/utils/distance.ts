@@ -3,6 +3,8 @@
  * 기준: 계약서 v2 8번 (Haversine, 1km = distanceM <= 1000)
  */
 
+import { LABELS } from '../constants/labels'
+
 /** 검색 반경(미터). 1000m는 포함, 1001m는 제외. */
 export const SEARCH_RADIUS_M = 1000
 
@@ -35,4 +37,11 @@ export function isWithinRadius(
   radiusM: number = SEARCH_RADIUS_M,
 ): boolean {
   return distanceM !== null && distanceM <= radiusM
+}
+
+/** 화면에 보여 주는 거리. 모르면 "거리 미확인". */
+export function formatDistanceM(distanceM: number | null): string {
+  return distanceM === null
+    ? LABELS.DISTANCE_UNKNOWN
+    : `${distanceM.toLocaleString('ko-KR')}m`
 }

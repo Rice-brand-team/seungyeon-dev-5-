@@ -88,3 +88,11 @@
 - **그대로인 한계**: 카카오도 가격 · 인원 · 혼밥 · 룸 · 평점은 주지 않습니다.
 - **카카오로 보려면 (각자 한 번)**: `.env.example`을 복사해 `.env`를 만들고 `VITE_KAKAO_MAP_KEY`에 JavaScript 키를 넣은 뒤 개발 서버를 다시 띄웁니다. `.env`는 커밋하지 않습니다.
 - **링크 공유 주의**: 카카오는 ID로 식당을 다시 찾는 기능이 없습니다. 식당 · 위치 주소를 다른 기기에서 열면 찾지 못합니다.
+
+### 9. 공통 헤더 · 아래쪽 탭 · 검색창과 목록용 계산 (`feat`)
+- **무엇을**:
+  - 모든 화면에 헤더, 모바일(767px 이하)에 아래쪽 탭이 나옵니다. 랜딩에 검색창과 "1km 맛집 바로 보기"가 있습니다.
+  - 목록 · 비교용 계산을 `src/utils/filters.ts`에 추가했습니다: `parseRestaurantQuery`, `serializeRestaurantQuery`, `countActiveFilters`, `parseCompareIds`, `serializeCompareUrl`, `formatPriceKRW`. 거리 표기는 `src/utils/distance.ts`의 `formatDistanceM`입니다.
+  - 식당 카드에 대표 메뉴 이름(`representativeMenuName`), 통로에 `restaurantService.getByIds`가 생겼습니다.
+- **바뀐 동작**: 검색어가 식당 이름 · 지역뿐 아니라 음식 종류 · 대표 메뉴 이름에서도 찾습니다.
+- **화면 아래나 위에 고정하는 요소를 만들 때**: 헤더와 탭에 가려지지 않게 `var(--layout-header-height)`, `var(--layout-tab-height)`를 씁니다.

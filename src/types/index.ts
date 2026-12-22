@@ -145,6 +145,8 @@ export interface RestaurantCard {
   distanceM: number | null
   /** 대표 메뉴 가격(원). 대표 메뉴가 없거나 가격을 모르면 null. */
   priceKRW: number | null
+  /** 대표 메뉴 이름. 대표 메뉴가 없으면 null. */
+  representativeMenuName: string | null
   maxTableCapacity: number | null
   soloFriendly: boolean | null
   hasRoom: boolean | null
@@ -206,7 +208,7 @@ export interface RatingMethodology {
 /** 식당 목록 조건. companyId만 필수. */
 export interface RestaurantQuery {
   companyId: Id
-  /** 검색어 (식당 이름 · 지역) */
+  /** 검색어 (식당 이름 · 지역 · 음식 종류 · 대표 메뉴) */
   q?: string
   /** 음식 종류. 여러 개면 하나라도 맞으면 통과(OR). */
   categories?: Category[]

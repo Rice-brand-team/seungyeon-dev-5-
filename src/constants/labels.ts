@@ -76,3 +76,23 @@ export const POLICY_LABELS: Record<Policy, string> = {
   restricted: '제한',
   unknown: '미확인',
 }
+
+/** 비교할 수 있는 식당 수 */
+export const MIN_COMPARE_COUNT = 2
+export const MAX_COMPARE_COUNT = 3
+
+/** 걸러 보기: 가격 선택지 */
+export const MAX_PRICE_OPTIONS = [
+  { label: '8,000원 이하', value: 8000 },
+  { label: '10,000원 이하', value: 10000 },
+  { label: '12,000원 이하', value: 12000 },
+  { label: '15,000원 이하', value: 15000 },
+] as const
+
+/** 걸러 보기: 인원 선택지 */
+export const PARTY_SIZE_OPTIONS = [
+  { label: '2인 이상', value: 2 },
+  { label: '4인 이상', value: 4 },
+  { label: '6인 이상', value: 6 },
+  { label: '8인 이상', value: 8 },
+] as const

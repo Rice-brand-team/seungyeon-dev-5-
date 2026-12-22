@@ -6,7 +6,20 @@
  *   - 점수순: 점수 없는 식당은 맨 뒤 → 동점이면 가까운 순 → 이름순
  *   - 가격순: 가격 없는 식당은 맨 뒤
  */
-import type { RestaurantCard, RestaurantQuery, SortOption } from '../types'
+import {
+  CATEGORY_LABELS,
+  LABELS,
+  MAX_COMPARE_COUNT,
+} from '../constants/labels'
+import { ROUTES } from '../constants/routes'
+import {
+  CATEGORIES,
+  SORT_OPTIONS,
+  type Id,
+  type RestaurantCard,
+  type RestaurantQuery,
+  type SortOption,
+} from '../types'
 
 export type RestaurantFilters = Pick<
   RestaurantQuery,
@@ -26,8 +39,15 @@ export function matchesFilters(
 ): boolean {
   const keyword = filters.q?.trim().toLowerCase()
   if (keyword) {
-    const haystack = `${restaurant.name} ${restaurant.region}`.toLowerCase()
-    if (!haystack.includes(keyword)) return false
+    const searchable = [
+      restaurant.name,
+      restaurant.region,
+      restaurant.category ? CATEGORY_LABELS[restaurant.category] : '',
+      restaurant.representativeMenuName ?? '',
+    ]
+    if (!searchable.some((text) => text.toLowerCase().includes(keyword))) {
+      return false
+    }
   }
 
   if (filters.categories && filters.categories.length > 0) {
@@ -98,4 +118,109 @@ export function sortRestaurants(
     default:
       return sorted.sort(compareByDistance)
   }
+}
+
+/** 화면에 보여 주는 가격. 모르면 "가격 미확인". */
+export function formatPriceKRW(priceKRW: number | null): string {
+  return priceKRW === null
+    ? LABELS.PRICE_UNKNOWN
+    : `${priceKRW.toLocaleString('ko-KR')}원`
+}
+
+// ---------------------------------------------------------------------------
+// 주소 쿼리 ↔ 조건 (TC-05: 뒤로 가도 검색어 · 필터 · 정렬 · 페이지가 유지된다)
+// ---------------------------------------------------------------------------
+
+/** 주소에서 읽은 목록 조건. 회사를 고르지 않았으면 companyId가 없다. */
+export type RestaurantListParams = Omit<RestaurantQuery, 'companyId'> & {
+  companyId?: Id
+}
+
+const MAX_PARTY_SIZE = 20
+
+function parsePositiveInt(value: string | null): number | undefined {
+  const parsed = Number(value)
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined
+}
+
+/** 주소 쿼리를 조건으로 바꾼다. 잘못된 값은 없는 것으로 친다. */
+export function parseRestaurantQuery(search: string): RestaurantListParams {
+  const params = new URLSearchParams(search)
+  const requested = (params.get('categories') ?? '').split(',')
+  const partySize = parsePositiveInt(params.get('partySize'))
+  return {
+    companyId: params.get('companyId')?.trim() || undefined,
+    q: params.get('q') ?? '',
+    categories: CATEGORIES.filter((category) => requested.includes(category)),
+    maxPrice: parsePositiveInt(params.get('maxPrice')),
+    partySize:
+      partySize !== undefined && partySize <= MAX_PARTY_SIZE
+        ? partySize
+        : undefined,
+    solo: params.get('solo') === 'true',
+    hasRoom: params.get('hasRoom') === 'true',
+    reservation: params.get('reservation') === 'true',
+    sort:
+      SORT_OPTIONS.find((option) => option === params.get('sort')) ??
+      'distanceAsc',
+    page: parsePositiveInt(params.get('page')) ?? 1,
+  }
+}
+
+/** 조건을 주소 쿼리로 바꾼다. 기본값은 적지 않는다. */
+export function serializeRestaurantQuery(query: RestaurantListParams): string {
+  const params = new URLSearchParams()
+  const keyword = query.q?.trim()
+  if (query.companyId) params.set('companyId', query.companyId)
+  if (keyword) params.set('q', keyword)
+  if (query.categories?.length) {
+    params.set('categories', query.categories.join(','))
+  }
+  if (query.maxPrice !== undefined) {
+    params.set('maxPrice', String(query.maxPrice))
+  }
+  if (query.partySize !== undefined) {
+    params.set('partySize', String(query.partySize))
+  }
+  if (query.solo) params.set('solo', 'true')
+  if (query.hasRoom) params.set('hasRoom', 'true')
+  if (query.reservation) params.set('reservation', 'true')
+  if (query.sort && query.sort !== 'distanceAsc') params.set('sort', query.sort)
+  if (query.page && query.page > 1) params.set('page', String(query.page))
+  return params.toString()
+}
+
+/** 켜져 있는 조건 수 */
+export function countActiveFilters(filters: RestaurantFilters): number {
+  return (
+    (filters.categories?.length ?? 0) +
+    [
+      Boolean(filters.q?.trim()),
+      filters.maxPrice !== undefined,
+      filters.partySize !== undefined,
+      filters.solo,
+      filters.hasRoom,
+      filters.reservation,
+    ].filter(Boolean).length
+  )
+}
+
+/** 비교 주소(?ids=a,b)에서 식당 ID를 읽는다. 중복은 빼고 최대 3곳. */
+export function parseCompareIds(search: string): Id[] {
+  const ids = (new URLSearchParams(search).get('ids') ?? '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean)
+  return [...new Set(ids)].slice(0, MAX_COMPARE_COUNT)
+}
+
+/** 비교 주소를 만든다. */
+export function serializeCompareUrl(ids: readonly Id[], companyId?: Id): string {
+  const params = new URLSearchParams()
+  if (ids.length > 0) {
+    params.set('ids', ids.slice(0, MAX_COMPARE_COUNT).join(','))
+  }
+  if (companyId) params.set('companyId', companyId)
+  const query = params.toString()
+  return query ? `${ROUTES.COMPARE}?${query}` : ROUTES.COMPARE
 }
