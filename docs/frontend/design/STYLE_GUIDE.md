@@ -35,7 +35,11 @@ source_of_truth: docs/frontend/design/bapjallal.md
 
 ## 2. 컴포넌트 스타일 규격
 
-### 2.1 `Button` 사이즈-라운드 페어링
+### 2.1 타이포그래피
+- UI와 로고는 `SchoolSafeMicrocosm` 폰트 패밀리를 우선 사용하고, 기존 한글 폰트를 폴백으로 둔다.
+- 굵기는 `100`부터 `900`까지 등록된 정적 웹폰트 웨이트를 사용한다.
+
+### 2.2 `Button` 사이즈-라운드 페어링
 | Size | Height | Border Radius | Typography | Padding X |
 |---|---|---|---|---|
 | `XL` | `56px` | `var(--bj-radius-xl)` (`16px`) | `17px / 700` | `24px` |
@@ -45,7 +49,7 @@ source_of_truth: docs/frontend/design/bapjallal.md
 
 - **Variants**: `primary`(`--bj-fill-primary` + `--bj-text-on-primary`), `secondary`(`--bj-fill-secondary` + `--bj-text-primary`), `danger`(`--bj-red-500` + `--bj-white`), `ghost`(투명 + `--bj-text-accent`).
 
-### 2.2 인터랙션 상태 규칙
+### 2.3 인터랙션 상태 규칙
 | 상태 | 스타일 규칙 | 금지 |
 |---|---|---|
 | **Hover** | Primary → `--bj-fill-primary-hover`, Card → `--bj-bg-surface` 또는 `--bj-border-brand` | 320ms 초과 애니메이션 |
@@ -55,7 +59,7 @@ source_of_truth: docs/frontend/design/bapjallal.md
 | **Input Error** | 보더 `1.5px solid var(--bj-red-500)` + 하단 `13px` `--bj-red-500` 헬퍼 문구 | — |
 | **Disabled** | `opacity: var(--bj-disabled-opacity)` (`0.30`), `cursor: not-allowed` | 개별 자식 색 임의 변경 |
 
-### 2.3 카드 · 보더 · 그림자 규칙
+### 2.4 카드 · 보더 · 그림자 규칙
 - **기본 카드**: 그림자 없이 `1px solid var(--bj-border-default)` + `border-radius: var(--bj-radius-xl)` (`16px`).
 - **그림자 허용 표면만 사용**: `Menu` (`--bj-shadow-1`), `MapPin`/팝오버 (`--bj-shadow-2`), `Dialog` (`--bj-shadow-3`), `BottomSheet` (`--bj-shadow-sheet`), `Toast` (`--bj-shadow-toast`).
 - **배지 절제**: `RestaurantCard` 내 배지는 핵심 `RatingBadge` 1개로 절제하고, 편의 조건(`혼밥 가능 · 룸 있음 · 시연 데이터`)은 1px 구분선 아래 인라인 텍스트로 정돈한다.
