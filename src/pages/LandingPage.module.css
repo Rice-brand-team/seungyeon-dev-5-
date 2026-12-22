@@ -1,10 +1,5 @@
-.app-main {
+.page {
   flex: 1;
-  min-height: calc(100svh - 64px);
-  background-color: var(--bj-bg-canvas);
-}
-
-.app-home {
   padding: var(--bj-space-16) var(--bj-space-6);
 }
 
@@ -16,7 +11,7 @@
   gap: var(--bj-space-6);
 }
 
-.hero h1 {
+.title {
   color: var(--bj-text-primary);
   font-size: clamp(28px, 4vw, 36px);
   font-weight: 800;
@@ -24,7 +19,7 @@
   letter-spacing: -0.03em;
 }
 
-.hero-cta {
+.cta {
   min-height: 56px;
   padding: 0 var(--bj-space-6);
   border: 0;
@@ -37,44 +32,16 @@
   transition: background-color var(--bj-dur-base) var(--bj-ease);
 }
 
-.hero-cta:hover {
+.cta:hover {
   background-color: var(--bj-fill-primary-hover);
 }
 
-.hero-cta:active {
+.cta:active {
   background-color: var(--bj-press-overlay);
 }
 
-.app-placeholder {
-  padding: var(--bj-space-6);
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-}
-
-.app-placeholder h1,
-.restaurant-search {
-  width: min(1200px, 100%);
-}
-
-.app-placeholder h1 {
-  font-size: 24px;
-  line-height: 1.25;
-  color: var(--bj-text-primary);
-}
-
-.restaurant-search {
-  display: flex;
-  flex-direction: column;
-  gap: var(--bj-space-4);
-}
-
 @media (max-width: 767px) {
-  .app-main {
-    min-height: calc(100svh - 56px);
-  }
-
-  .app-home {
+  .page {
     padding: var(--bj-space-8) var(--bj-space-4);
   }
 
@@ -82,7 +49,7 @@
     gap: var(--bj-space-4);
   }
 
-  .hero-cta {
+  .cta {
     width: 100%;
   }
 }

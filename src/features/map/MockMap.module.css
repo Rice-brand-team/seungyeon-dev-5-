@@ -1,0 +1,62 @@
+.map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--bj-border-default);
+  border-radius: var(--bj-radius-xl);
+  background-color: var(--bj-bg-subtle);
+}
+
+.drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.radius {
+  fill: color-mix(in srgb, var(--bj-blue-500) 8%, transparent);
+  stroke: var(--bj-blue-500);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.halfRadius {
+  fill: none;
+  stroke: var(--bj-blue-500);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  stroke-opacity: 0.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.ringLabel {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0 var(--bj-space-1);
+  border-radius: var(--bj-radius-xs);
+  background-color: var(--bj-bg-subtle);
+  color: var(--bj-blue-500);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* 지도 위의 한 지점 — 가운데가 그 좌표에 오도록 놓는다 */
+.spot,
+.spotSelected {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.spot:hover,
+.spot:focus-within {
+  z-index: 2;
+}
+
+.spotSelected {
+  z-index: 3;
+}
