@@ -36,7 +36,7 @@ source_of_truth: docs/frontend/design/bapjallal.md
 
 | 경로 | 파트 | 핵심 레이아웃 구성 |
 |---|---|---|
-| `/` | 3 | **Landing A 확정안**: `Header` → 화이트 히어로(`3분 만에 결정하는 점심, 밥잘알` + `SearchBar` + Primary CTA) → `#FFF7ED` 실제 예시 식당 카드 → 3단계 탐색 안내 → `가상 사전예약` 폼 → (모바일) `BottomNav`. *(데스크톱은 좌측 검색/CTA + 우측 예시 카드 분할)* |
+| `/` · `/?variant=B` | 3 | **Landing A/B**: `Header` → 버전 선택 → 히어로 문구와 `SearchBar` → `1km 맛집 바로 보기` (`/location`) → 3가지 장점 → 이메일 사전예약 폼. A는 `점심`을 노란색으로 강조하고 크림색 좌우 분할, B는 어두운 중앙 정렬 히어로로 구성한다. |
 | `/location` | 4 | 위치 검색창(`TextField`) + 추천 회사/역 선택 카드 리스트(선택 시 `#FFF7ED` + 체크) + 하단 CTA |
 | `/map` | 4 | 상단 `DemoBanner`(`시연용 모의 지도예요`) + 1km 반경 원(`#2E7CF6` 8% 채움) + 회사 마커 + 가격 캡슐 `MapPin` + 하단 선택 식당 요약 시트 + `BottomNav` |
 | `/restaurants` | 5 | `SearchBar` + 필터 칩 행(음식 종류 OR · 조건 AND) + 총 개수/정렬(`거리순 ⌄`) + `RestaurantCard` 리스트 + 선택 시 하단 비교 플로팅 바(`#222222`) + `BottomNav` |
