@@ -266,7 +266,10 @@ function MapContent({
             <>
               <div aria-live="polite">
                 {selected ? (
-                  <RestaurantSummary restaurant={selected} />
+                  <RestaurantSummary
+                    restaurant={selected}
+                    companyId={companyId}
+                  />
                 ) : (
                   <p className={styles.hint}>
                     핀을 누르면 식당 정보를 볼 수 있어요.
