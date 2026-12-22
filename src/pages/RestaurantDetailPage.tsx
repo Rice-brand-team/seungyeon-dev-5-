@@ -106,7 +106,7 @@ function DetailContent({ id, companyId }: { id?: Id; companyId?: Id }) {
               <span className={detail.score === null ? styles.mutedBadge : styles.ratingBadge}>{detail.score === null ? LABELS.RATING_INSUFFICIENT_DETAIL : `점심 적합도 ${detail.score}점 · 리뷰 ${detail.reviewCount}`}</span>
               {detail.isDemo && <span className={styles.demoBadge}>{LABELS.DEMO_DATA}</span>}
             </div>
-            {!detail.isDemo && <p className={styles.meta}>자료 출처: {detail.placeUrl ? '카카오맵' : '© OpenStreetMap'}</p>}
+            {!detail.isDemo && <p className={styles.meta}>자료 출처: © OpenStreetMap</p>}
             {feedback && <p className={styles.feedback} role="status">{feedback}</p>}
           </header>
           <div className={styles.sections}>
@@ -114,7 +114,7 @@ function DetailContent({ id, companyId }: { id?: Id; companyId?: Id }) {
               <section className={styles.section} aria-labelledby="detail-menu-heading">
                 <h2 id="detail-menu-heading">대표 메뉴</h2>
                 {detail.menus.length === 0 ? <p className={styles.meta}>메뉴 정보 {LABELS.UNKNOWN}</p> : <ul className={styles.menuList}>{[...detail.menus].sort((a,b) => Number(b.isRepresentative) - Number(a.isRepresentative)).map(menu => <li key={menu.id}><span>{menu.name}{menu.isRepresentative && <span className={styles.meta}> (대표)</span>}</span><span className={styles.price}>{formatPrice(menu.priceKRW)}</span></li>)}</ul>}
-                {detail.placeUrl && <a className={styles.placeLink} href={detail.placeUrl} target="_blank" rel="noreferrer">카카오맵에서 메뉴 · 가격 보기 <span aria-hidden="true">↗</span></a>}
+                {detail.placeUrl && <a className={styles.placeLink} href={detail.placeUrl} target="_blank" rel="noreferrer">네이버 지도에서 메뉴 · 가격 보기 <span aria-hidden="true">↗</span></a>}
               </section>
               <section className={styles.section} aria-labelledby="detail-facilities-heading">
                 <h2 id="detail-facilities-heading">좌석 · 편의시설</h2>

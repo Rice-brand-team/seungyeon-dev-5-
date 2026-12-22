@@ -1,15 +1,9 @@
 /**
  * 실제 장소 · 식당 — 통로(src/services) 안에서만 쓴다.
- * 카카오를 먼저 쓰고, 키가 없거나 실패하면 오픈스트리트맵으로 찾는다.
+ * 찾은 것은 브라우저에 기억해 두고, 공개 서버를 다시 부르는 일을 줄인다.
  */
 import type { Company, Id, RestaurantRecord } from '../types'
 import type { LatLng } from '../utils/distance'
-import { loadKakaoMaps } from '../utils/kakaoSdk'
-import {
-  getKakaoNearbyRestaurants,
-  isKakaoId,
-  searchKakaoPlaces,
-} from './kakaoPlaces'
 import {
   findOsmPlace,
   findOsmRestaurants,
@@ -24,12 +18,8 @@ const SAVED_RESTAURANT_LIMIT = 1500
 
 /** 실제 장소나 실제 식당의 ID인지 */
 export function isRealPlaceId(id: Id): boolean {
-  return isKakaoId(id) || isOsmId(id)
+  return isOsmId(id)
 }
-
-// ---------------------------------------------------------------------------
-// 기억해 두기 — 카카오는 ID로 다시 찾는 기능이 없어서, 새로고침에 대비해 브라우저에 남긴다
-// ---------------------------------------------------------------------------
 
 function remember<T extends { id: Id }>(
   key: typeof STORAGE_KEYS.PLACES | typeof STORAGE_KEYS.RESTAURANTS,
@@ -37,7 +27,10 @@ function remember<T extends { id: Id }>(
   limit: number,
 ): void {
   const ids = new Set(items.map((item) => item.id))
-  const saved = readStorage<T[]>(key, []).filter((item) => !ids.has(item.id))
+  // 예전에 저장된 카카오 자료(다른 모양의 ID)는 여기서 지워진다
+  const saved = readStorage<T[]>(key, []).filter(
+    (item) => isRealPlaceId(item.id) && !ids.has(item.id),
+  )
   writeStorage(key, [...items, ...saved].slice(0, limit))
 }
 
@@ -50,12 +43,7 @@ const searchedPlaces = new Map<Id, Company>()
 
 /** 전국에서 장소 이름으로 찾기 */
 export async function searchRealPlaces(keyword: string): Promise<Company[]> {
-  const maps = await loadKakaoMaps()
-  const places = maps
-    ? await searchKakaoPlaces(maps, keyword).catch(() =>
-        searchOsmPlaces(keyword),
-      )
-    : await searchOsmPlaces(keyword)
+  const places = await searchOsmPlaces(keyword)
   for (const place of places) searchedPlaces.set(place.id, place)
   return places
 }
@@ -67,7 +55,7 @@ export async function findRealPlace(id: Id): Promise<Company | null> {
       (item) => item.id === id,
     ) ??
     searchedPlaces.get(id) ??
-    (isOsmId(id) ? await findOsmPlace(id) : null)
+    (await findOsmPlace(id))
   if (place) remember(STORAGE_KEYS.PLACES, [place], SAVED_PLACE_LIMIT)
   return place
 }
@@ -79,12 +67,7 @@ export async function findRealPlace(id: Id): Promise<Company | null> {
 const nearbyCache = new Map<string, Promise<RestaurantRecord[]>>()
 
 async function loadNearby(center: LatLng): Promise<RestaurantRecord[]> {
-  const maps = await loadKakaoMaps()
-  const records = maps
-    ? await getKakaoNearbyRestaurants(maps, center).catch(() =>
-        getOsmNearbyRestaurants(center),
-      )
-    : await getOsmNearbyRestaurants(center)
+  const records = await getOsmNearbyRestaurants(center)
   remember(STORAGE_KEYS.RESTAURANTS, records, SAVED_RESTAURANT_LIMIT)
   return records
 }
@@ -114,7 +97,7 @@ export async function findRealRestaurants(
       (record) => [record.id, record],
     ),
   )
-  const missing = realIds.filter((id) => isOsmId(id) && !known.has(id))
+  const missing = realIds.filter((id) => !known.has(id))
   if (missing.length > 0) {
     const found = await findOsmRestaurants(missing)
     for (const record of found) known.set(record.id, record)

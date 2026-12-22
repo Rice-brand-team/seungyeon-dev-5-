@@ -73,7 +73,7 @@ export function RestaurantSummary({
           rel="noreferrer"
           className={styles.placeLink}
         >
-          카카오맵에서 메뉴 · 가격 보기
+          네이버 지도에서 메뉴 · 가격 보기
         </a>
       )}
     </section>
