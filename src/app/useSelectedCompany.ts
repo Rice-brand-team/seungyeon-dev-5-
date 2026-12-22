@@ -6,6 +6,7 @@ import { companyService } from '../services'
 import type { Company, Id } from '../types'
 
 const COMPANY_PATHS: string[] = [
+  ROUTES.LANDING,
   ROUTES.LOCATION,
   ROUTES.MAP,
   ROUTES.RESTAURANTS,
@@ -31,7 +32,7 @@ export interface SelectedCompany {
 
 /**
  * 지금 고른 회사. 주소의 ?companyId= 가 기준이고,
- * 주소에 없는 화면(홈 · 마이 등)에서는 마지막으로 고른 회사를 기억해 이어 준다.
+ * 주소에 없는 화면(마이 · 로그인 등)에서는 마지막으로 고른 회사를 기억해 이어 준다.
  * 새로고침하면 주소에 있는 것만 남는다.
  */
 export function useSelectedCompany(): SelectedCompany {
