@@ -2,5 +2,17 @@
   { "restaurantId": "22222222-2222-4222-8222-000000000001", "valueScore": 4, "tasteScore": 5, "convenienceScore": 3, "groupScore": 4, "reviewCount": 8 },
   { "restaurantId": "22222222-2222-4222-8222-000000000002", "valueScore": 3, "tasteScore": 4.5, "convenienceScore": 4, "groupScore": 5, "reviewCount": 5 },
   { "restaurantId": "22222222-2222-4222-8222-000000000003", "valueScore": 5, "tasteScore": 4, "convenienceScore": 4, "groupScore": 3, "reviewCount": 2 },
-  { "restaurantId": "22222222-2222-4222-8222-000000000004", "valueScore": 4, "tasteScore": 4, "convenienceScore": 4, "groupScore": 4, "reviewCount": 12 }
+  { "restaurantId": "22222222-2222-4222-8222-000000000004", "valueScore": 4, "tasteScore": 4, "convenienceScore": 4, "groupScore": 4, "reviewCount": 12 },
+  { "restaurantId": "f5862aff-0aac-5dfa-a9cc-227c372a17ac", "valueScore": 4.5, "tasteScore": 4, "convenienceScore": 4, "groupScore": 4, "reviewCount": 4 },
+  { "restaurantId": "292cf008-4a26-5d3f-a42c-a3ffa4a13ee6", "valueScore": 4, "tasteScore": 4.5, "convenienceScore": 4, "groupScore": 4.5, "reviewCount": 5 },
+  { "restaurantId": "c31f37b0-5faa-5bed-a739-c2f7652fe81d", "valueScore": 3, "tasteScore": 4.5, "convenienceScore": 3.5, "groupScore": 4.5, "reviewCount": 3 },
+  { "restaurantId": "677f6222-ddb1-5c29-9a40-1c64fdc81155", "valueScore": 4, "tasteScore": 4, "convenienceScore": 3.5, "groupScore": 3, "reviewCount": 2 },
+  { "restaurantId": "1f894e21-2525-52eb-beca-c1c3911dfb8c", "valueScore": 4, "tasteScore": 4.5, "convenienceScore": 4, "groupScore": 4, "reviewCount": 4 },
+  { "restaurantId": "15fb228f-1077-56e2-a2bc-3494092b97fd", "valueScore": 4.5, "tasteScore": 4, "convenienceScore": 4.5, "groupScore": 3, "reviewCount": 3 },
+  { "restaurantId": "a300028a-a2bb-5741-ad9c-e94f0625f53a", "valueScore": 4, "tasteScore": 4, "convenienceScore": 3.5, "groupScore": 4, "reviewCount": 3 },
+  { "restaurantId": "edfb281e-7493-5240-9f58-31d30e1cb058", "valueScore": 3, "tasteScore": 4.5, "convenienceScore": 4, "groupScore": 4.5, "reviewCount": 4 },
+  { "restaurantId": "d7225340-1c95-5743-a1c4-f137e1beb0fb", "valueScore": 4.5, "tasteScore": 4, "convenienceScore": 4.5, "groupScore": 3, "reviewCount": 3 },
+  { "restaurantId": "f976e7fd-6000-513a-ab34-a2e4c79fd6e3", "valueScore": 3, "tasteScore": 4, "convenienceScore": 3.5, "groupScore": 4.5, "reviewCount": 2 },
+  { "restaurantId": "14066c13-1937-526b-8b22-7134fcb84735", "valueScore": 5, "tasteScore": 4, "convenienceScore": 4, "groupScore": 3.5, "reviewCount": 3 },
+  { "restaurantId": "70f15f03-d2ce-5259-b1d6-e3bf66bbe6a5", "valueScore": 4.5, "tasteScore": 4, "convenienceScore": 4, "groupScore": 3, "reviewCount": 1 }
 ]
