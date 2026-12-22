@@ -174,7 +174,11 @@ export function LandingPage() {
                 <p className={styles.previewEyebrow}>회사 근처 점심 후보</p>
                 <h2>{company?.name ?? '회사 위치를 불러오고 있어요'}</h2>
               </div>
-              <span className={styles.demoBadge}>{LABELS.DEMO_DATA}</span>
+              {company && (
+                <span className={styles.demoBadge}>
+                  {company.isDemo ? LABELS.DEMO_DATA : '© OpenStreetMap'}
+                </span>
+              )}
             </div>
             {isPreviewLoading && <p className={styles.previewMessage}>식당을 불러오고 있어요.</p>}
             {previewError && (

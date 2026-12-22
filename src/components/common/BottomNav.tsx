@@ -1,5 +1,7 @@
 import { Link, useLocation } from 'react-router'
 import { ROUTES } from '../../constants/routes'
+import { withCompany } from '../../features/location/companyQuery'
+import type { Id } from '../../types'
 import styles from './BottomNav.module.css'
 
 const NAV_ITEMS = [
@@ -59,7 +61,12 @@ function isActivePath(currentPath: string, href: string) {
   )
 }
 
-export function BottomNav() {
+export interface BottomNavProps {
+  /** 고른 회사. 지도 · 맛집 · 비교 탭이 이 회사를 이어서 보여 준다. */
+  companyId?: Id
+}
+
+export function BottomNav({ companyId }: BottomNavProps) {
   const { pathname } = useLocation()
 
   return (
@@ -67,12 +74,14 @@ export function BottomNav() {
       <nav className={styles.nav} aria-label="주요 메뉴">
         {NAV_ITEMS.map(({ label, href, icon }) => {
           const isActive = isActivePath(pathname, href)
+          const to =
+            companyId && href !== ROUTES.MY ? withCompany(href, companyId) : href
 
           return (
             <Link
               key={href}
               className={`${styles.item}${isActive ? ` ${styles.active}` : ''}`}
-              to={href}
+              to={to}
               aria-current={isActive ? 'page' : undefined}
             >
               <NavIconGraphic name={icon} emphasized={isActive} />

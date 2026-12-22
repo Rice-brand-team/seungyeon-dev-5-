@@ -1,6 +1,5 @@
 /**
  * 실제 장소 · 식당 불러오기 (오픈스트리트맵) — 통로(src/services) 안에서만 쓴다.
- * 카카오를 쓸 수 없을 때(키 없음 · 실패) 대신 쓴다.
  *
  * 키가 필요 없는 공개 서비스를 쓴다.
  *   Photon    → 장소 이름 검색, 주변 식당 찾기
@@ -15,6 +14,7 @@ import { SEARCH_RADIUS_M, type LatLng } from '../utils/distance'
 const PHOTON_URL = 'https://photon.komoot.io'
 const NOMINATIM_LOOKUP_URL = 'https://nominatim.openstreetmap.org/lookup'
 const TIMEOUT_MS = 10_000
+const NAVER_MAP_SEARCH_URL = 'https://map.naver.com/p/search'
 const KOREA_BBOX = '124.5,33,131.9,38.7'
 const PLACE_LIMIT = 10
 /** Photon이 한 번에 주는 최대 개수 */
@@ -132,12 +132,22 @@ function toCompany(place: Place): Company {
   return { ...place, isDemo: false }
 }
 
+/**
+ * 네이버 지도에서 "시 동 식당이름"으로 찾는 주소. 메뉴와 가격은 그곳에서 볼 수 있다.
+ * 도로명은 자료가 틀린 경우가 있어 검색어에 넣지 않는다.
+ */
+function toNaverMapUrl({ name, region }: Place): string {
+  const [city = '', district = ''] = region.split(' ')
+  const query = `${city} ${district} ${name}`.trim()
+  return `${NAVER_MAP_SEARCH_URL}/${encodeURIComponent(query)}`
+}
+
 /** 이름 · 위치 말고는 알 수 없으므로 모두 null(미확인) */
 function toRestaurant(place: Place): RestaurantRecord {
   return {
     ...place,
     category: null,
-    placeUrl: null,
+    placeUrl: toNaverMapUrl(place),
     maxTableCapacity: null,
     soloFriendly: null,
     hasRoom: null,

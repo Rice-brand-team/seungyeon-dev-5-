@@ -7,7 +7,6 @@ import {
   withCompany,
 } from '../features/location/companyQuery'
 import { StateMessage } from '../features/map/StateMessage'
-import { useKakaoMaps } from '../features/map/useKakaoMaps'
 import { companyService } from '../services'
 import type { Company } from '../types'
 import styles from './LocationPage.module.css'
@@ -23,7 +22,6 @@ type LoadState =
 /** 회사 위치 선택 (4번 파트) — 고른 회사는 ?companyId= 로 지도 · 목록에 넘긴다. */
 export function LocationPage() {
   const navigate = useNavigate()
-  const kakao = useKakaoMaps()
   const [searchParams] = useSearchParams()
   const initialCompanyId = searchParams.get(COMPANY_ID_PARAM)
 
@@ -114,20 +112,14 @@ export function LocationPage() {
         </div>
 
         <p className={styles.source}>
-          {kakao.status === 'ready' ? (
-            '장소 자료: 카카오맵'
-          ) : (
-            <>
-              장소 자료 ©{' '}
-              <a
-                href="https://www.openstreetmap.org/copyright"
-                target="_blank"
-                rel="noreferrer"
-              >
-                OpenStreetMap
-              </a>
-            </>
-          )}
+          장소 자료 ©{' '}
+          <a
+            href="https://www.openstreetmap.org/copyright"
+            target="_blank"
+            rel="noreferrer"
+          >
+            OpenStreetMap
+          </a>
         </p>
 
         {state.status === 'loading' && (
