@@ -449,6 +449,14 @@
   color: var(--bj-grey-200);
 }
 
+.variantB .preorderLink {
+  color: var(--bj-grey-200);
+}
+
+.variantB .preorderLink:hover {
+  color: var(--bj-amber-400);
+}
+
 .variantB .heroActions {
   margin-right: auto;
   margin-left: auto;

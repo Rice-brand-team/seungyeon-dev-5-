@@ -107,7 +107,7 @@ export function LandingPage() {
               <span aria-hidden="true">→</span>
             </button>
           </div>
-          <a className={styles.preorderLink} href="#preorder">사전예약 소식 먼저 받기</a>
+          <a className={styles.preorderLink} href="#preorder">사전예약 체험하기</a>
         </div>
 
         <div className={styles.preview} aria-label="밥잘알 맛집 비교 예시">
@@ -162,7 +162,7 @@ export function LandingPage() {
         <div className={styles.preorderCopy}>
           <span className={styles.sectionEyebrow}>COMING SOON</span>
           <h2 id="preorder-title">점심 고민 없는 하루,<br />먼저 만나보세요.</h2>
-          <p>이메일을 남기고 밥잘알의 사전예약 소식을 받아보세요.</p>
+          <p>사전예약이 어떻게 진행되는지 미리 체험해 보세요.</p>
         </div>
         <form className={styles.preorderForm} onSubmit={handleSubmit} noValidate>
           <label className={styles.srOnly} htmlFor="preorder-email">이메일 주소</label>
@@ -184,11 +184,11 @@ export function LandingPage() {
               }}
             />
             <button className={styles.submitButton} type="submit">
-              지금 사전예약하기
+              가상 사전예약하기
             </button>
           </div>
           {emailError && <p className={styles.errorMessage} id="preorder-error" role="alert">{emailError}</p>}
-          {isSubmitted && <p className={styles.successMessage} role="status">예약됐어요! 밥잘알 소식을 기다려 주세요.</p>}
+          {isSubmitted && <p className={styles.successMessage} role="status">예약됐어요. 시연용 접수라 이메일은 저장되지 않았어요.</p>}
           <p className={styles.privacyNote}>{LABELS.DEMO_PRE_REGISTRATION}</p>
         </form>
       </section>
