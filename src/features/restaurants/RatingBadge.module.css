@@ -1,0 +1,32 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bj-space-1);
+  padding: var(--bj-space-1) var(--bj-space-2);
+  border-radius: var(--bj-radius-s);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.valid {
+  background-color: var(--bj-fill-brand-weak);
+  border: 1px solid var(--bj-border-brand);
+  color: var(--bj-text-accent);
+}
+
+.score {
+  font-weight: 700;
+}
+
+.count {
+  color: var(--bj-text-secondary);
+  font-weight: 500;
+}
+
+.insufficient {
+  background-color: var(--bj-bg-subtle);
+  color: var(--bj-text-secondary);
+  font-weight: 500;
+}

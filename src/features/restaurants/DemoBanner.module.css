@@ -1,0 +1,28 @@
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bj-space-2);
+  padding: var(--bj-space-2) var(--bj-space-3);
+  border-radius: var(--bj-radius-m);
+  background-color: var(--bj-blue-50);
+  color: var(--bj-text-secondary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--bj-space-2);
+  border-radius: var(--bj-radius-full);
+  background-color: var(--bj-bg-canvas);
+  color: var(--bj-blue-500);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.text {
+  color: var(--bj-text-secondary);
+}

@@ -1,0 +1,34 @@
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--bj-space-2);
+  padding: var(--bj-space-10) var(--bj-space-4);
+  text-align: center;
+}
+
+.title {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.description {
+  color: var(--bj-text-secondary);
+}
+
+.state :global(a),
+.state :global(button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: var(--bj-space-3);
+  padding: 0 var(--bj-space-5);
+  border: 0;
+  border-radius: var(--bj-radius-m);
+  background-color: var(--bj-fill-secondary);
+  color: var(--bj-text-primary);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}

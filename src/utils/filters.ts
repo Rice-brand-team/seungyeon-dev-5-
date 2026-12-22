@@ -1,274 +1,226 @@
+/**
+ * 걸러 보기 · 정렬 — 목록 · 지도 · 비교가 모두 이 함수를 쓴다.
+ * 기준: 계약서 v2 8번
+ *   - 서로 다른 조건은 AND(모두 만족), 음식 종류 여러 개는 OR(하나라도 만족)
+ *   - 값이 null이면 그 조건을 만족하지 않는 것으로 친다
+ *   - 점수순: 점수 없는 식당은 맨 뒤 → 동점이면 가까운 순 → 이름순
+ *   - 가격순: 가격 없는 식당은 맨 뒤
+ */
 import {
   CATEGORY_LABELS,
-  CATEGORY_OPTIONS,
+  LABELS,
   MAX_COMPARE_COUNT,
-  SORT_OPTIONS,
-  UNKNOWN_PRICE_LABEL,
 } from '../constants/labels'
-import type {
-  FoodCategory,
-  RestaurantCard,
-  RestaurantFilterParams,
-  SortOption,
+import { ROUTES } from '../constants/routes'
+import {
+  CATEGORIES,
+  SORT_OPTIONS,
+  type Id,
+  type RestaurantCard,
+  type RestaurantQuery,
+  type SortOption,
 } from '../types'
-import { isWithinLunchRadius } from './distance'
 
-export const DEFAULT_LIMIT = 20
+export type RestaurantFilters = Pick<
+  RestaurantQuery,
+  | 'q'
+  | 'categories'
+  | 'maxPrice'
+  | 'partySize'
+  | 'solo'
+  | 'hasRoom'
+  | 'reservation'
+>
 
-export const DEFAULT_FILTER_PARAMS: RestaurantFilterParams = {
-  q: '',
-  categories: [],
-  maxPrice: null,
-  partySize: null,
-  solo: false,
-  hasRoom: false,
-  reservation: false,
-  sort: 'distanceAsc',
-  page: 1,
-  limit: DEFAULT_LIMIT,
-}
-
-function isFoodCategory(value: string): value is FoodCategory {
-  return (CATEGORY_OPTIONS as readonly string[]).includes(value)
-}
-
-function isSortOption(value: string): value is SortOption {
-  return (SORT_OPTIONS as readonly string[]).includes(value)
-}
-
-function parsePositiveInt(value: string | null): number | null {
-  if (!value) return null
-  const parsed = Number.parseInt(value, 10)
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : null
-}
-
-export function formatPriceKRW(priceKRW: number | null): string {
-  if (priceKRW === null) {
-    return UNKNOWN_PRICE_LABEL
+/** 식당 한 곳이 조건을 모두 만족하는지 */
+export function matchesFilters(
+  restaurant: RestaurantCard,
+  filters: RestaurantFilters,
+): boolean {
+  const keyword = filters.q?.trim().toLowerCase()
+  if (keyword) {
+    const searchable = [
+      restaurant.name,
+      restaurant.region,
+      restaurant.category ? CATEGORY_LABELS[restaurant.category] : '',
+      restaurant.representativeMenuName ?? '',
+    ]
+    if (!searchable.some((text) => text.toLowerCase().includes(keyword))) {
+      return false
+    }
   }
-  return `${priceKRW.toLocaleString('ko-KR')}원`
+
+  if (filters.categories && filters.categories.length > 0) {
+    if (restaurant.category === null) return false
+    if (!filters.categories.includes(restaurant.category)) return false
+  }
+
+  if (filters.maxPrice !== undefined) {
+    if (restaurant.priceKRW === null) return false
+    if (restaurant.priceKRW > filters.maxPrice) return false
+  }
+
+  if (filters.partySize !== undefined) {
+    if (restaurant.maxTableCapacity === null) return false
+    if (restaurant.maxTableCapacity < filters.partySize) return false
+  }
+
+  if (filters.solo && restaurant.soloFriendly !== true) return false
+  if (filters.hasRoom && restaurant.hasRoom !== true) return false
+  if (filters.reservation && restaurant.groupReservation !== true) return false
+
+  return true
 }
 
 export function filterRestaurants(
-  restaurants: readonly RestaurantCard[],
-  filters: RestaurantFilterParams,
+  restaurants: RestaurantCard[],
+  filters: RestaurantFilters,
 ): RestaurantCard[] {
-  const normalizedQuery = filters.q.trim().toLowerCase()
-
-  return restaurants.filter((restaurant) => {
-    if (!isWithinLunchRadius(restaurant.distanceM)) {
-      return false
-    }
-
-    if (normalizedQuery) {
-      const categoryLabel = CATEGORY_LABELS[restaurant.category].toLowerCase()
-      const menuName = (restaurant.representativeMenuName ?? '').toLowerCase()
-      const searchable = [
-        restaurant.name.toLowerCase(),
-        restaurant.region.toLowerCase(),
-        categoryLabel,
-        menuName,
-      ]
-      if (!searchable.some((text) => text.includes(normalizedQuery))) {
-        return false
-      }
-    }
-
-    if (
-      filters.categories.length > 0 &&
-      !filters.categories.includes(restaurant.category)
-    ) {
-      return false
-    }
-
-    if (filters.maxPrice !== null) {
-      if (restaurant.priceKRW === null || restaurant.priceKRW > filters.maxPrice) {
-        return false
-      }
-    }
-
-    if (filters.partySize !== null) {
-      if (
-        restaurant.maxTableCapacity === null ||
-        restaurant.maxTableCapacity < filters.partySize
-      ) {
-        return false
-      }
-    }
-
-    if (filters.solo && restaurant.soloFriendly !== true) {
-      return false
-    }
-
-    if (filters.hasRoom && restaurant.hasRoom !== true) {
-      return false
-    }
-
-    if (filters.reservation && restaurant.groupReservation !== true) {
-      return false
-    }
-
-    return true
-  })
+  return restaurants.filter((restaurant) => matchesFilters(restaurant, filters))
 }
 
-function compareNullableAsc(a: number | null, b: number | null): number {
+/** null을 맨 뒤로 보내는 오름차순 비교 */
+function compareNullsLast(a: number | null, b: number | null): number {
   if (a === null && b === null) return 0
   if (a === null) return 1
   if (b === null) return -1
   return a - b
 }
 
-function compareNullableDesc(a: number | null, b: number | null): number {
-  if (a === null && b === null) return 0
-  if (a === null) return 1
-  if (b === null) return -1
-  return b - a
-}
-
-function compareNameAsc(a: RestaurantCard, b: RestaurantCard): number {
+function compareByName(a: RestaurantCard, b: RestaurantCard): number {
   return a.name.localeCompare(b.name, 'ko')
 }
 
-export function sortRestaurants(
-  restaurants: readonly RestaurantCard[],
-  sort: SortOption,
-): RestaurantCard[] {
-  const copy = [...restaurants]
-
-  copy.sort((a, b) => {
-    if (sort === 'distanceAsc') {
-      const distDiff = compareNullableAsc(a.distanceM, b.distanceM)
-      if (distDiff !== 0) return distDiff
-      return compareNameAsc(a, b)
-    }
-
-    if (sort === 'priceAsc') {
-      const priceDiff = compareNullableAsc(a.priceKRW, b.priceKRW)
-      if (priceDiff !== 0) return priceDiff
-      const distDiff = compareNullableAsc(a.distanceM, b.distanceM)
-      if (distDiff !== 0) return distDiff
-      return compareNameAsc(a, b)
-    }
-
-    const scoreDiff = compareNullableDesc(a.score, b.score)
-    if (scoreDiff !== 0) return scoreDiff
-    const distDiff = compareNullableAsc(a.distanceM, b.distanceM)
-    if (distDiff !== 0) return distDiff
-    return compareNameAsc(a, b)
-  })
-
-  return copy
+function compareByDistance(a: RestaurantCard, b: RestaurantCard): number {
+  return compareNullsLast(a.distanceM, b.distanceM) || compareByName(a, b)
 }
 
-export function parseRestaurantQuery(search: string): RestaurantFilterParams {
+/** 정렬한 새 배열을 돌려준다 (원본은 바꾸지 않는다). */
+export function sortRestaurants(
+  restaurants: RestaurantCard[],
+  sort: SortOption = 'distanceAsc',
+): RestaurantCard[] {
+  const sorted = [...restaurants]
+  switch (sort) {
+    case 'priceAsc':
+      return sorted.sort(
+        (a, b) =>
+          compareNullsLast(a.priceKRW, b.priceKRW) || compareByDistance(a, b),
+      )
+    case 'scoreDesc':
+      return sorted.sort((a, b) => {
+        if (a.score === null && b.score === null) return compareByDistance(a, b)
+        if (a.score === null) return 1
+        if (b.score === null) return -1
+        return b.score - a.score || compareByDistance(a, b)
+      })
+    case 'distanceAsc':
+    default:
+      return sorted.sort(compareByDistance)
+  }
+}
+
+/** 화면에 보여 주는 가격. 모르면 "가격 미확인". */
+export function formatPriceKRW(priceKRW: number | null): string {
+  return priceKRW === null
+    ? LABELS.PRICE_UNKNOWN
+    : `${priceKRW.toLocaleString('ko-KR')}원`
+}
+
+// ---------------------------------------------------------------------------
+// 주소 쿼리 ↔ 조건 (TC-05: 뒤로 가도 검색어 · 필터 · 정렬 · 페이지가 유지된다)
+// ---------------------------------------------------------------------------
+
+/** 주소에서 읽은 목록 조건. 회사를 고르지 않았으면 companyId가 없다. */
+export type RestaurantListParams = Omit<RestaurantQuery, 'companyId'> & {
+  companyId?: Id
+}
+
+const MAX_PARTY_SIZE = 20
+
+function parsePositiveInt(value: string | null): number | undefined {
+  const parsed = Number(value)
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined
+}
+
+/** 주소 쿼리를 조건으로 바꾼다. 잘못된 값은 없는 것으로 친다. */
+export function parseRestaurantQuery(search: string): RestaurantListParams {
   const params = new URLSearchParams(search)
-  const rawCategories = params.get('categories') ?? ''
-  const categories = rawCategories
-    .split(',')
-    .map((item) => item.trim())
-    .filter(isFoodCategory)
-
-  const uniqueCategories = Array.from(new Set(categories))
-  const rawSort = params.get('sort') ?? ''
-  const sort: SortOption = isSortOption(rawSort) ? rawSort : 'distanceAsc'
-  const page = parsePositiveInt(params.get('page')) ?? 1
-  const limit = Math.min(parsePositiveInt(params.get('limit')) ?? DEFAULT_LIMIT, 100)
-  const companyId = params.get('companyId')?.trim() || undefined
-
+  const requested = (params.get('categories') ?? '').split(',')
+  const partySize = parsePositiveInt(params.get('partySize'))
   return {
-    companyId,
+    companyId: params.get('companyId')?.trim() || undefined,
     q: params.get('q') ?? '',
-    categories: uniqueCategories,
+    categories: CATEGORIES.filter((category) => requested.includes(category)),
     maxPrice: parsePositiveInt(params.get('maxPrice')),
-    partySize: parsePositiveInt(params.get('partySize')),
+    partySize:
+      partySize !== undefined && partySize <= MAX_PARTY_SIZE
+        ? partySize
+        : undefined,
     solo: params.get('solo') === 'true',
     hasRoom: params.get('hasRoom') === 'true',
     reservation: params.get('reservation') === 'true',
-    sort,
-    page,
-    limit,
+    sort:
+      SORT_OPTIONS.find((option) => option === params.get('sort')) ??
+      'distanceAsc',
+    page: parsePositiveInt(params.get('page')) ?? 1,
   }
 }
 
-export function serializeRestaurantQuery(filters: RestaurantFilterParams): string {
+/** 조건을 주소 쿼리로 바꾼다. 기본값은 적지 않는다. */
+export function serializeRestaurantQuery(query: RestaurantListParams): string {
   const params = new URLSearchParams()
-
-  if (filters.companyId) {
-    params.set('companyId', filters.companyId)
+  const keyword = query.q?.trim()
+  if (query.companyId) params.set('companyId', query.companyId)
+  if (keyword) params.set('q', keyword)
+  if (query.categories?.length) {
+    params.set('categories', query.categories.join(','))
   }
-
-  const trimmedQ = filters.q.trim()
-  if (trimmedQ) {
-    params.set('q', trimmedQ)
+  if (query.maxPrice !== undefined) {
+    params.set('maxPrice', String(query.maxPrice))
   }
-
-  if (filters.categories.length > 0) {
-    params.set('categories', filters.categories.join(','))
+  if (query.partySize !== undefined) {
+    params.set('partySize', String(query.partySize))
   }
-
-  if (filters.maxPrice !== null) {
-    params.set('maxPrice', String(filters.maxPrice))
-  }
-
-  if (filters.partySize !== null) {
-    params.set('partySize', String(filters.partySize))
-  }
-
-  if (filters.solo) {
-    params.set('solo', 'true')
-  }
-
-  if (filters.hasRoom) {
-    params.set('hasRoom', 'true')
-  }
-
-  if (filters.reservation) {
-    params.set('reservation', 'true')
-  }
-
-  if (filters.sort !== 'distanceAsc') {
-    params.set('sort', filters.sort)
-  }
-
-  if (filters.page > 1) {
-    params.set('page', String(filters.page))
-  }
-
+  if (query.solo) params.set('solo', 'true')
+  if (query.hasRoom) params.set('hasRoom', 'true')
+  if (query.reservation) params.set('reservation', 'true')
+  if (query.sort && query.sort !== 'distanceAsc') params.set('sort', query.sort)
+  if (query.page && query.page > 1) params.set('page', String(query.page))
   return params.toString()
 }
 
-export function countActiveFilters(filters: RestaurantFilterParams): number {
-  let count = 0
-  if (filters.q.trim()) count += 1
-  count += filters.categories.length
-  if (filters.maxPrice !== null) count += 1
-  if (filters.partySize !== null) count += 1
-  if (filters.solo) count += 1
-  if (filters.hasRoom) count += 1
-  if (filters.reservation) count += 1
-  return count
+/** 켜져 있는 조건 수 */
+export function countActiveFilters(filters: RestaurantFilters): number {
+  return (
+    (filters.categories?.length ?? 0) +
+    [
+      Boolean(filters.q?.trim()),
+      filters.maxPrice !== undefined,
+      filters.partySize !== undefined,
+      filters.solo,
+      filters.hasRoom,
+      filters.reservation,
+    ].filter(Boolean).length
+  )
 }
 
-export function parseCompareIds(search: string): string[] {
-  const params = new URLSearchParams(search)
-  const raw = params.get('ids') ?? ''
-  const ids = raw
+/** 비교 주소(?ids=a,b)에서 식당 ID를 읽는다. 중복은 빼고 최대 3곳. */
+export function parseCompareIds(search: string): Id[] {
+  const ids = (new URLSearchParams(search).get('ids') ?? '')
     .split(',')
     .map((id) => id.trim())
     .filter(Boolean)
-
-  return Array.from(new Set(ids)).slice(0, MAX_COMPARE_COUNT)
+  return [...new Set(ids)].slice(0, MAX_COMPARE_COUNT)
 }
 
-export function serializeCompareUrl(ids: readonly string[], companyId?: string): string {
+/** 비교 주소를 만든다. */
+export function serializeCompareUrl(ids: readonly Id[], companyId?: Id): string {
   const params = new URLSearchParams()
   if (ids.length > 0) {
     params.set('ids', ids.slice(0, MAX_COMPARE_COUNT).join(','))
   }
-  if (companyId) {
-    params.set('companyId', companyId)
-  }
+  if (companyId) params.set('companyId', companyId)
   const query = params.toString()
-  return `/compare${query ? `?${query}` : ''}`
+  return query ? `${ROUTES.COMPARE}?${query}` : ROUTES.COMPARE
 }
