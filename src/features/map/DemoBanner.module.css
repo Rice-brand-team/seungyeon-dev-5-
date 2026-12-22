@@ -1,0 +1,8 @@
+.banner {
+  padding: var(--bj-space-2) var(--bj-space-4);
+  background-color: var(--bj-blue-50);
+  color: var(--bj-blue-500);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}

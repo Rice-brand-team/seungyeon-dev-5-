@@ -1,4 +1,4 @@
-import { DEMO_DATA_LABEL } from '../../constants/labels'
+import { LABELS } from '../../constants/labels'
 import styles from './DemoBanner.module.css'
 
 export interface DemoBannerProps {
@@ -10,7 +10,7 @@ export function DemoBanner({
 }: DemoBannerProps) {
   return (
     <div className={styles.banner} role="status" aria-live="polite">
-      <span className={styles.pill}>{DEMO_DATA_LABEL}</span>
+      <span className={styles.pill}>{LABELS.DEMO_DATA}</span>
       <span className={styles.text}>{message}</span>
     </div>
   )

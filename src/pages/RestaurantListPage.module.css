@@ -92,7 +92,7 @@
   position: absolute;
   top: calc(100% + var(--bj-space-1));
   right: 0;
-  z-index: 20;
+  z-index: 10;
   min-width: 168px;
   padding: var(--bj-space-1);
   border: 1px solid var(--bj-border-default);
@@ -137,6 +137,32 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--bj-space-4);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bj-space-4);
+  color: var(--bj-text-secondary);
+  font-size: 14px;
+}
+
+.pagerButton {
+  min-width: 72px;
+  min-height: 44px;
+  border: 1px solid var(--bj-border-default);
+  border-radius: var(--bj-radius-m);
+  background-color: var(--bj-bg-layered);
+  color: var(--bj-text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pagerButton:disabled {
+  opacity: var(--bj-disabled-opacity);
+  cursor: not-allowed;
 }
 
 .compareBar {
@@ -293,7 +319,7 @@
   .compareBar {
     left: var(--bj-space-3);
     right: var(--bj-space-3);
-    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--layout-tab-height) + var(--bj-space-2));
   }
 
   .compareBarInner {
@@ -312,6 +338,6 @@
   }
 
   .toast {
-    bottom: calc(156px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--layout-tab-height) + 96px);
   }
 }

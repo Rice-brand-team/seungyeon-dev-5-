@@ -1,4 +1,4 @@
-import { INSUFFICIENT_REVIEWS_LABEL } from '../../constants/labels'
+import { LABELS } from '../../constants/labels'
 import styles from './RatingBadge.module.css'
 
 export interface RatingBadgeProps {
@@ -15,7 +15,7 @@ export function RatingBadge({
   if (score === null) {
     return (
       <span className={`${styles.badge} ${styles.insufficient}`}>
-        {INSUFFICIENT_REVIEWS_LABEL}
+        {LABELS.RATING_INSUFFICIENT}
       </span>
     )
   }

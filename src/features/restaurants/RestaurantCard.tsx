@@ -1,11 +1,9 @@
-import {
-  CATEGORY_LABELS,
-  DEMO_DATA_LABEL,
-  UNKNOWN_LABEL,
-} from '../../constants/labels'
+import { Link } from 'react-router'
+import { LABELS } from '../../constants/labels'
 import type { RestaurantCard as RestaurantCardModel } from '../../types'
 import { formatDistanceM } from '../../utils/distance'
 import { formatPriceKRW } from '../../utils/filters'
+import { formatCategory } from '../map/format'
 import { RatingBadge } from './RatingBadge'
 import styles from './RestaurantCard.module.css'
 
@@ -14,7 +12,8 @@ export interface RestaurantCardProps {
   isFavorite: boolean
   isSelectedForCompare: boolean
   compareLimitReached: boolean
-  onSelect: (restaurantId: string) => void
+  /** 상세 화면 주소 */
+  detailPath: string
   onToggleFavorite: (restaurantId: string) => void
   onToggleCompare: (restaurantId: string) => void
 }
@@ -31,7 +30,7 @@ function buildFacilitySummary(restaurant: RestaurantCardModel): string[] {
     restaurant.groupReservation === null
 
   if (tags.length === 0 && hasUnknown) {
-    tags.push(`시설 ${UNKNOWN_LABEL}`)
+    tags.push(`시설 ${LABELS.UNKNOWN}`)
   }
 
   return tags
@@ -42,7 +41,7 @@ export function RestaurantCard({
   isFavorite,
   isSelectedForCompare,
   compareLimitReached,
-  onSelect,
+  detailPath,
   onToggleFavorite,
   onToggleCompare,
 }: RestaurantCardProps) {
@@ -55,27 +54,11 @@ export function RestaurantCard({
     >
       <div className={styles.topRow}>
         <div className={styles.titleBlock}>
-          <a
-            href={`/restaurants/${restaurant.id}`}
-            className={styles.titleLink}
-            onClick={(event) => {
-              if (
-                event.button !== 0 ||
-                event.metaKey ||
-                event.ctrlKey ||
-                event.shiftKey ||
-                event.altKey
-              ) {
-                return
-              }
-              event.preventDefault()
-              onSelect(restaurant.id)
-            }}
-          >
+          <Link to={detailPath} className={styles.titleLink}>
             <h2 className={styles.name}>{restaurant.name}</h2>
-          </a>
+          </Link>
           <p className={styles.subtitle}>
-            <span>{CATEGORY_LABELS[restaurant.category]}</span>
+            <span>{formatCategory(restaurant.category)}</span>
             <span aria-hidden="true">·</span>
             <span>{restaurant.region}</span>
             {restaurant.representativeMenuName && (
@@ -130,7 +113,7 @@ export function RestaurantCard({
           <dd className={styles.metaValue}>
             {restaurant.maxTableCapacity !== null
               ? `최대 ${restaurant.maxTableCapacity}인`
-              : UNKNOWN_LABEL}
+              : LABELS.UNKNOWN}
           </dd>
         </div>
       </dl>
@@ -144,7 +127,7 @@ export function RestaurantCard({
             <span aria-hidden="true"> · </span>
           )}
           {restaurant.isDemo && (
-            <span className={styles.demoText}>{DEMO_DATA_LABEL}</span>
+            <span className={styles.demoText}>{LABELS.DEMO_DATA}</span>
           )}
         </p>
 
