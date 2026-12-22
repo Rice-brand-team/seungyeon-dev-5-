@@ -10,7 +10,7 @@
  *   PUT    /me/notification-settings     → updateNotificationSetting(input)
  *
  * 로그인은 실제 인증이 아닌 시연용 데모 로그인이다.
- * 알림은 설정만 저장하고 실제로 발송하지 않는다.
+ * 점심 알림은 브라우저 권한과 열린 앱을 이용해 로컬에서 발송한다.
  */
 import type {
   ApiResponse,
@@ -41,6 +41,7 @@ type SettingsByUser = Record<Id, NotificationSetting>
 const DEFAULT_LOCAL_TIME = '11:30'
 const DEFAULT_TIMEZONE = 'Asia/Seoul'
 const LOCAL_TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/
+const LOCAL_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
 function readFavoriteIds(userId: Id): Id[] {
   const all = readStorage<FavoritesByUser>(STORAGE_KEYS.FAVORITES, {})
@@ -138,7 +139,7 @@ export const userService = {
     }
   },
 
-  /** 점심 알림 설정 저장. 설정만 저장되고 실제 알림은 발송되지 않는다. */
+  /** 점심 알림 설정 저장. */
   async updateNotificationSetting(
     input: NotificationSettingInput,
   ): Promise<ApiResponse<NotificationSetting>> {
@@ -148,6 +149,14 @@ export const userService = {
     }
     if (input.timezone.trim().length === 0) {
       throw badRequest('timezone is required')
+    }
+    try {
+      new Intl.DateTimeFormat('en-US', { timeZone: input.timezone })
+    } catch (error) {
+      if (error instanceof RangeError) {
+        throw badRequest('timezone must be a valid IANA time zone')
+      }
+      throw error
     }
     const all = readStorage<SettingsByUser>(
       STORAGE_KEYS.NOTIFICATION_SETTINGS,
@@ -165,5 +174,26 @@ export const userService = {
       [user.id]: setting,
     })
     return { data: setting }
+  },
+
+  /** 해당 날짜 알림을 이미 보냈는지 확인하고, 첫 요청이면 발송 기록을 남긴다. */
+  async claimNotificationForDate(date: string): Promise<ApiResponse<boolean>> {
+    const user = requireSessionUser()
+    if (!LOCAL_DATE_PATTERN.test(date)) {
+      throw badRequest('date must be YYYY-MM-DD')
+    }
+    const all = readStorage<SettingsByUser>(
+      STORAGE_KEYS.NOTIFICATION_SETTINGS,
+      {},
+    )
+    const setting = all[user.id]
+    if (!setting?.enabled || setting.lastSentDate === date) {
+      return { data: false }
+    }
+    writeStorage<SettingsByUser>(STORAGE_KEYS.NOTIFICATION_SETTINGS, {
+      ...all,
+      [user.id]: { ...setting, lastSentDate: date },
+    })
+    return { data: true }
   },
 }

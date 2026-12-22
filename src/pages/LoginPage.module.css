@@ -1,0 +1,125 @@
+.page {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: var(--bj-space-8) var(--bj-space-4);
+}
+
+.card {
+  width: min(480px, 100%);
+  padding: clamp(24px, 5vw, 40px);
+  border: 1px solid var(--bj-border-default);
+  border-radius: var(--bj-radius-2xl);
+  background: var(--bj-bg-layered);
+  box-shadow: var(--bj-shadow-1);
+}
+
+.badge {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: var(--bj-radius-full);
+  background: var(--bj-blue-50);
+  color: var(--bj-blue-500);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.title {
+  margin-top: 18px;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.description {
+  margin-top: 8px;
+  color: var(--bj-text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.accountList {
+  min-width: 0;
+  margin: 26px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.accountList legend {
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.accountOption {
+  min-height: 76px;
+  padding: 14px;
+  border: 1px solid var(--bj-border-default);
+  border-radius: var(--bj-radius-m);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.accountOption + .accountOption {
+  margin-top: 10px;
+}
+
+.accountOption input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--bj-orange-600);
+}
+
+.accountSelected {
+  border-color: var(--bj-orange-500);
+  background: var(--bj-bg-surface);
+}
+
+.accountText {
+  display: grid;
+  gap: 4px;
+}
+
+.accountText strong {
+  font-size: 15px;
+}
+
+.accountText span,
+.helperText {
+  color: var(--bj-text-tertiary);
+  font-size: 12px;
+}
+
+.helperText {
+  margin-top: 12px;
+}
+
+.error {
+  margin-top: 14px;
+  color: var(--bj-red-500);
+  font-size: 13px;
+}
+
+.submitButton {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 20px;
+  border: 0;
+  border-radius: var(--bj-radius-m);
+  background: var(--bj-fill-primary);
+  color: var(--bj-text-on-primary);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.submitButton:hover:not(:disabled) {
+  background: var(--bj-fill-primary-hover);
+}
+
+.submitButton:disabled {
+  opacity: var(--bj-disabled-opacity);
+  cursor: not-allowed;
+}

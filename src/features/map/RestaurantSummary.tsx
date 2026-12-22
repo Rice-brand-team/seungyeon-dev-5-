@@ -1,16 +1,22 @@
 import { Link } from 'react-router'
 import { LABELS } from '../../constants/labels'
 import { toRestaurantDetail } from '../../constants/routes'
-import type { RestaurantCard } from '../../types'
+import type { Id, RestaurantCard } from '../../types'
+import { withCompany } from '../location/companyQuery'
 import { formatCategory, formatDistance, formatPrice } from './format'
 import styles from './RestaurantSummary.module.css'
 
 interface RestaurantSummaryProps {
   restaurant: RestaurantCard
+  /** 상세 화면이 같은 회사 기준으로 거리를 계산하도록 넘긴다. */
+  companyId: Id
 }
 
 /** 핀을 눌렀을 때 지도 아래에 나오는 식당 요약. "상세 보기"는 목록 카드와 같은 주소로 간다. */
-export function RestaurantSummary({ restaurant }: RestaurantSummaryProps) {
+export function RestaurantSummary({
+  restaurant,
+  companyId,
+}: RestaurantSummaryProps) {
   const conditions = [
     restaurant.soloFriendly === true ? '혼밥 가능' : null,
     restaurant.hasRoom === true ? '룸 있음' : null,
@@ -54,7 +60,10 @@ export function RestaurantSummary({ restaurant }: RestaurantSummaryProps) {
         </ul>
       )}
 
-      <Link to={toRestaurantDetail(restaurant.id)} className={styles.detailLink}>
+      <Link
+        to={withCompany(toRestaurantDetail(restaurant.id), companyId)}
+        className={styles.detailLink}
+      >
         상세 보기
       </Link>
       {restaurant.placeUrl && (

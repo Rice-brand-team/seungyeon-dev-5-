@@ -179,7 +179,7 @@ export interface Review extends ReviewRecord {
   authorDisplayName: string
 }
 
-/** 점심 알림 설정. 실제 알림은 발송되지 않는다. */
+/** 브라우저 점심 알림 설정과 마지막 발송일. */
 export interface NotificationSetting {
   userId: Id
   enabled: boolean
