@@ -1,16 +1,18 @@
 import {
   CATEGORY_LABELS,
-  CATEGORY_OPTIONS,
   MAX_PRICE_OPTIONS,
   PARTY_SIZE_OPTIONS,
 } from '../../constants/labels'
-import type { FoodCategory, RestaurantFilterParams } from '../../types'
-import { countActiveFilters } from '../../utils/filters'
+import { CATEGORIES, type Category } from '../../types'
+import {
+  countActiveFilters,
+  type RestaurantListParams,
+} from '../../utils/filters'
 import styles from './RestaurantFilters.module.css'
 
 export interface RestaurantFiltersProps {
-  filters: RestaurantFilterParams
-  onChange: (next: RestaurantFilterParams) => void
+  filters: RestaurantListParams
+  onChange: (next: RestaurantListParams) => void
   onReset: () => void
 }
 
@@ -20,12 +22,13 @@ export function RestaurantFilters({
   onReset,
 }: RestaurantFiltersProps) {
   const activeCount = countActiveFilters(filters)
+  const selectedCategories = filters.categories ?? []
 
-  const toggleCategory = (category: FoodCategory) => {
-    const exists = filters.categories.includes(category)
+  const toggleCategory = (category: Category) => {
+    const exists = selectedCategories.includes(category)
     const nextCategories = exists
-      ? filters.categories.filter((item) => item !== category)
-      : [...filters.categories, category]
+      ? selectedCategories.filter((item) => item !== category)
+      : [...selectedCategories, category]
 
     onChange({
       ...filters,
@@ -37,7 +40,7 @@ export function RestaurantFilters({
   const toggleMaxPrice = (price: number) => {
     onChange({
       ...filters,
-      maxPrice: filters.maxPrice === price ? null : price,
+      maxPrice: filters.maxPrice === price ? undefined : price,
       page: 1,
     })
   }
@@ -45,7 +48,7 @@ export function RestaurantFilters({
   const togglePartySize = (size: number) => {
     onChange({
       ...filters,
-      partySize: filters.partySize === size ? null : size,
+      partySize: filters.partySize === size ? undefined : size,
       page: 1,
     })
   }
@@ -55,8 +58,8 @@ export function RestaurantFilters({
       <div className={styles.row}>
         <span className={styles.groupLabel}>음식 종류</span>
         <div className={styles.chipGroup} role="group" aria-label="음식 종류 선택">
-          {CATEGORY_OPTIONS.map((category) => {
-            const active = filters.categories.includes(category)
+          {CATEGORIES.map((category) => {
+            const active = selectedCategories.includes(category)
             return (
               <button
                 key={category}

@@ -1,61 +1,60 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import { SearchBar } from '../components/common/SearchBar'
 import {
-  EMPTY_RESTAURANTS_DESC,
-  EMPTY_RESTAURANTS_TITLE,
-  ERROR_RESTAURANTS_DESC,
-  ERROR_RESTAURANTS_TITLE,
+  LABELS,
   MAX_COMPARE_COUNT,
   MIN_COMPARE_COUNT,
-  RADIUS_LIMIT_M,
   SORT_LABELS,
-  SORT_OPTIONS,
 } from '../constants/labels'
-import { DemoBanner } from '../features/restaurants/DemoBanner'
+import { ROUTES, toLogin, toRestaurantDetail } from '../constants/routes'
+import { withCompany } from '../features/location/companyQuery'
+import { DataNotice } from '../features/restaurants/DataNotice'
+import { resolveCompany } from '../features/restaurants/resolveCompany'
 import { RestaurantCard } from '../features/restaurants/RestaurantCard'
 import { RestaurantFilters } from '../features/restaurants/RestaurantFilters'
 import { RestaurantStateBox } from '../features/restaurants/RestaurantStateBox'
-import { restaurantService } from '../services/restaurantService'
-import type {
-  Company,
-  RestaurantCard as RestaurantCardModel,
-  RestaurantFilterParams,
-  SortOption,
-} from '../types'
+import { isApiError, restaurantService, userService } from '../services'
 import {
-  DEFAULT_FILTER_PARAMS,
+  SORT_OPTIONS,
+  type Company,
+  type Id,
+  type RestaurantCard as RestaurantCardModel,
+  type SortOption,
+} from '../types'
+import { SEARCH_RADIUS_M } from '../utils/distance'
+import {
   parseRestaurantQuery,
   serializeCompareUrl,
   serializeRestaurantQuery,
+  type RestaurantListParams,
 } from '../utils/filters'
 import styles from './RestaurantListPage.module.css'
 
-export interface RestaurantListPageProps {
-  search: string
-  onNavigate: (nextUrl: string, options?: { replace?: boolean }) => void
-}
+const PAGE_LIMIT = 20
 
-export function RestaurantListPage({
-  search,
-  onNavigate,
-}: RestaurantListPageProps) {
+/** 맛집 목록 (5번 파트) — 검색 · 필터 · 정렬 · 쪽 번호를 주소 쿼리에 남긴다. */
+export function RestaurantListPage() {
+  const navigate = useNavigate()
+  const { pathname, search } = useLocation()
   const filters = parseRestaurantQuery(search)
-  const [searchInput, setSearchInput] = useState(filters.q)
-  const [syncedQuery, setSyncedQuery] = useState(filters.q)
-  if (syncedQuery !== filters.q) {
-    setSyncedQuery(filters.q)
-    setSearchInput(filters.q)
+  const keyword = filters.q ?? ''
+  const sort = filters.sort ?? 'distanceAsc'
+  const page = filters.page ?? 1
+  const [searchInput, setSearchInput] = useState(keyword)
+  const [syncedQuery, setSyncedQuery] = useState(keyword)
+  if (syncedQuery !== keyword) {
+    setSyncedQuery(keyword)
+    setSearchInput(keyword)
   }
 
   const [company, setCompany] = useState<Company | null>(null)
   const [restaurants, setRestaurants] = useState<RestaurantCardModel[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<'companyNotFound' | 'failed' | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
-  const [favoriteIds, setFavoriteIds] = useState<string[]>(() =>
-    restaurantService.getFavoriteIds(),
-  )
+  const [favoriteIds, setFavoriteIds] = useState<Id[]>([])
   const [selectedCompareItems, setSelectedCompareItems] = useState<
     RestaurantCardModel[]
   >([])
@@ -71,18 +70,24 @@ export function RestaurantListPage({
       setError(null)
       try {
         const parsed = parseRestaurantQuery(search)
-        const [resolvedCompany, response] = await Promise.all([
-          restaurantService.getCompanyById(parsed.companyId),
-          restaurantService.getAll(parsed),
-        ])
+        const resolvedCompany = await resolveCompany(parsed.companyId)
+        const response = await restaurantService.getAll({
+          ...parsed,
+          companyId: resolvedCompany.id,
+          limit: PAGE_LIMIT,
+        })
 
         if (cancelled) return
         setCompany(resolvedCompany)
         setRestaurants(response.data)
         setTotal(response.meta.total)
-      } catch {
+      } catch (cause: unknown) {
         if (cancelled) return
-        setError(ERROR_RESTAURANTS_TITLE)
+        setError(
+          isApiError(cause) && cause.status === 404
+            ? 'companyNotFound'
+            : 'failed',
+        )
       } finally {
         if (!cancelled) {
           setLoading(false)
@@ -95,6 +100,21 @@ export function RestaurantListPage({
       cancelled = true
     }
   }, [search, reloadKey])
+
+  useEffect(() => {
+    let cancelled = false
+    userService
+      .getFavoriteIds()
+      .then(({ data }) => {
+        if (!cancelled) setFavoriteIds(data)
+      })
+      .catch(() => {
+        // 찜 표시만 비워 둔다. 목록은 그대로 볼 수 있다.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   useEffect(() => {
     if (!sortMenuOpen) return
@@ -128,9 +148,9 @@ export function RestaurantListPage({
     return () => window.clearTimeout(timer)
   }, [toastMessage])
 
-  const updateFilters = (next: RestaurantFilterParams) => {
+  const updateFilters = (next: RestaurantListParams) => {
     const queryString = serializeRestaurantQuery(next)
-    onNavigate(`/restaurants${queryString ? `?${queryString}` : ''}`, {
+    navigate(`${ROUTES.RESTAURANTS}${queryString ? `?${queryString}` : ''}`, {
       replace: true,
     })
   }
@@ -145,27 +165,40 @@ export function RestaurantListPage({
 
   const handleResetFilters = () => {
     setSearchInput('')
-    updateFilters({
-      ...DEFAULT_FILTER_PARAMS,
-      companyId: filters.companyId,
-    })
+    updateFilters({ companyId: filters.companyId })
   }
 
-  const handleSelectSort = (sort: SortOption) => {
+  const handleSelectSort = (nextSort: SortOption) => {
     setSortMenuOpen(false)
     updateFilters({
       ...filters,
-      sort,
+      sort: nextSort,
       page: 1,
     })
   }
 
-  const handleToggleFavorite = async (restaurantId: string) => {
-    const result = await restaurantService.toggleFavorite(restaurantId)
-    setFavoriteIds(result.favoriteIds)
-    setToastMessage(
-      result.isFavorite ? '찜 목록에 담았어요' : '찜 목록에서 뺐어요',
-    )
+  const handleChangePage = (nextPage: number) => {
+    updateFilters({ ...filters, page: nextPage })
+    window.scrollTo({ top: 0 })
+  }
+
+  const handleToggleFavorite = async (restaurantId: Id) => {
+    try {
+      if (favoriteIds.includes(restaurantId)) {
+        await userService.removeFavorite(restaurantId)
+        setToastMessage('찜 목록에서 뺐어요')
+      } else {
+        await userService.addFavorite(restaurantId)
+        setToastMessage(LABELS.TOAST_FAVORITE_ADDED)
+      }
+      setFavoriteIds((await userService.getFavoriteIds()).data)
+    } catch (cause: unknown) {
+      if (isApiError(cause) && cause.status === 401) {
+        navigate(toLogin(pathname + search))
+      } else {
+        setToastMessage('찜 상태를 바꾸지 못했어요')
+      }
+    }
   }
 
   const handleToggleCompare = (restaurant: RestaurantCardModel) => {
@@ -188,25 +221,24 @@ export function RestaurantListPage({
 
   const handleOpenCompare = () => {
     if (selectedCompareItems.length < MIN_COMPARE_COUNT) return
-    onNavigate(
+    navigate(
       serializeCompareUrl(
         selectedCompareItems.map((item) => item.id),
-        filters.companyId,
+        company?.id,
       ),
     )
   }
 
-  const handleOpenDetail = (restaurantId: string) => {
-    const suffix = filters.companyId
-      ? `?companyId=${encodeURIComponent(filters.companyId)}`
-      : ''
-    onNavigate(`/restaurants/${restaurantId}${suffix}`)
+  const getDetailPath = (restaurantId: Id) => {
+    const path = toRestaurantDetail(restaurantId)
+    return company ? withCompany(path, company.id) : path
   }
 
   const compareIdSet = new Set(selectedCompareItems.map((item) => item.id))
+  const totalPages = Math.ceil(total / PAGE_LIMIT)
 
   return (
-    <main className={styles.page} aria-label="맛집 리스트">
+    <div className={styles.page}>
       <div className={styles.container}>
         <header className={styles.header}>
           <div className={styles.headingGroup}>
@@ -216,12 +248,12 @@ export function RestaurantListPage({
             <p className={styles.subtitle}>
               반경{' '}
               <span className="bj-tabular-nums">
-                {RADIUS_LIMIT_M.toLocaleString('ko-KR')}m
+                {SEARCH_RADIUS_M.toLocaleString('ko-KR')}m
               </span>{' '}
               이내 점심 식당을 조건별로 골라 비교해요.
             </p>
           </div>
-          <DemoBanner />
+          {company && <DataNotice company={company} restaurants={restaurants} />}
         </header>
 
         <section className={styles.searchSection} aria-label="맛집 검색">
@@ -241,10 +273,10 @@ export function RestaurantListPage({
         <div className={styles.toolbar}>
           <p className={styles.countText}>
             총 <strong className="bj-tabular-nums">{total}</strong>곳
-            {filters.q.trim() && (
+            {keyword.trim() && (
               <span className={styles.queryHint}>
                 {' '}
-                · &ldquo;{filters.q.trim()}&rdquo; 검색 결과
+                · &ldquo;{keyword.trim()}&rdquo; 검색 결과
               </span>
             )}
           </p>
@@ -257,7 +289,7 @@ export function RestaurantListPage({
               aria-expanded={sortMenuOpen}
               onClick={() => setSortMenuOpen((prev) => !prev)}
             >
-              <span>{SORT_LABELS[filters.sort]}</span>
+              <span>{SORT_LABELS[sort]}</span>
               <span
                 className="material-symbols-rounded material-symbols-rounded--sm"
                 aria-hidden="true"
@@ -273,7 +305,7 @@ export function RestaurantListPage({
                 aria-label="정렬 기준 선택"
               >
                 {SORT_OPTIONS.map((option) => {
-                  const selected = filters.sort === option
+                  const selected = sort === option
                   return (
                     <button
                       key={option}
@@ -307,13 +339,24 @@ export function RestaurantListPage({
           />
         )}
 
-        {!loading && error && (
+        {!loading && error === 'companyNotFound' && (
+          <RestaurantStateBox
+            variant="error"
+            icon="location_off"
+            title="선택한 회사를 찾을 수 없어요"
+            description="회사 위치를 다시 선택해 주세요."
+            actionLabel="회사 위치 선택하기"
+            onAction={() => navigate(ROUTES.LOCATION)}
+          />
+        )}
+
+        {!loading && error === 'failed' && (
           <RestaurantStateBox
             variant="error"
             icon="error_outline"
-            title={ERROR_RESTAURANTS_TITLE}
-            description={ERROR_RESTAURANTS_DESC}
-            actionLabel="다시 시도하기"
+            title={LABELS.ERROR_TITLE}
+            description={LABELS.ERROR_DESCRIPTION}
+            actionLabel={LABELS.RETRY}
             onAction={() => setReloadKey((prev) => prev + 1)}
           />
         )}
@@ -322,9 +365,9 @@ export function RestaurantListPage({
           <RestaurantStateBox
             variant="empty"
             icon="search_off"
-            title={EMPTY_RESTAURANTS_TITLE}
-            description={EMPTY_RESTAURANTS_DESC}
-            actionLabel="필터 초기화"
+            title={LABELS.EMPTY_TITLE}
+            description={LABELS.EMPTY_DESCRIPTION}
+            actionLabel={LABELS.RESET_FILTERS}
             onAction={handleResetFilters}
           />
         )}
@@ -340,12 +383,36 @@ export function RestaurantListPage({
                 compareLimitReached={
                   selectedCompareItems.length >= MAX_COMPARE_COUNT
                 }
-                onSelect={handleOpenDetail}
+                detailPath={getDetailPath(restaurant.id)}
                 onToggleFavorite={handleToggleFavorite}
                 onToggleCompare={() => handleToggleCompare(restaurant)}
               />
             ))}
           </section>
+        )}
+
+        {!loading && !error && totalPages > 1 && (
+          <nav className={styles.pager} aria-label="목록 쪽 이동">
+            <button
+              type="button"
+              className={styles.pagerButton}
+              disabled={page <= 1}
+              onClick={() => handleChangePage(Math.min(page - 1, totalPages))}
+            >
+              이전
+            </button>
+            <span className="bj-tabular-nums">
+              {page} / {totalPages}
+            </span>
+            <button
+              type="button"
+              className={styles.pagerButton}
+              disabled={page >= totalPages}
+              onClick={() => handleChangePage(page + 1)}
+            >
+              다음
+            </button>
+          </nav>
         )}
       </div>
 
@@ -416,6 +483,6 @@ export function RestaurantListPage({
           <span>{toastMessage}</span>
         </div>
       )}
-    </main>
+    </div>
   )
 }

@@ -1,3 +1,5 @@
+import { Link } from 'react-router'
+import { ROUTES } from '../../constants/routes'
 import styles from './Header.module.css'
 
 export interface HeaderProps {
@@ -14,9 +16,13 @@ export function Header({
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
-        <a className={styles.brand} href="/" aria-label="밥잘알 홈으로 이동">
+        <Link
+          className={styles.brand}
+          to={ROUTES.LANDING}
+          aria-label="밥잘알 홈으로 이동"
+        >
           <span className="bj-logo">밥잘알</span>
-        </a>
+        </Link>
 
         <nav className={styles.actions} aria-label="헤더 메뉴">
           <button

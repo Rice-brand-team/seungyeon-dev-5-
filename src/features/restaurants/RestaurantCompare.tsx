@@ -1,11 +1,8 @@
-import {
-  CATEGORY_LABELS,
-  INSUFFICIENT_REVIEWS_LABEL,
-  UNKNOWN_LABEL,
-} from '../../constants/labels'
+import { LABELS } from '../../constants/labels'
 import type { RestaurantCard } from '../../types'
 import { formatDistanceM } from '../../utils/distance'
 import { formatPriceKRW } from '../../utils/filters'
+import { formatCategory } from '../map/format'
 import styles from './RestaurantCompare.module.css'
 
 export interface RestaurantCompareProps {
@@ -19,7 +16,7 @@ function formatBooleanCell(
   trueText: string,
   falseText: string,
 ): string {
-  if (value === null) return UNKNOWN_LABEL
+  if (value === null) return LABELS.UNKNOWN
   return value ? trueText : falseText
 }
 
@@ -59,7 +56,7 @@ export function RestaurantCompare({
                   <div className={styles.colHeader}>
                     <div className={styles.colTitleGroup}>
                       <span className={styles.category}>
-                        {CATEGORY_LABELS[restaurant.category]}
+                        {formatCategory(restaurant.category)}
                       </span>
                       <span className={styles.restaurantName}>
                         {restaurant.name}
@@ -162,7 +159,7 @@ export function RestaurantCompare({
                         </>
                       ) : (
                         <span className={styles.unknownText}>
-                          {INSUFFICIENT_REVIEWS_LABEL}
+                          {LABELS.RATING_INSUFFICIENT}
                         </span>
                       )}
                       {isBest && <span className={styles.bestTag}>최고점</span>}
@@ -181,7 +178,7 @@ export function RestaurantCompare({
                   {restaurant.maxTableCapacity !== null ? (
                     `최대 ${restaurant.maxTableCapacity}인`
                   ) : (
-                    <span className={styles.unknownText}>{UNKNOWN_LABEL}</span>
+                    <span className={styles.unknownText}>{LABELS.UNKNOWN}</span>
                   )}
                 </td>
               ))}

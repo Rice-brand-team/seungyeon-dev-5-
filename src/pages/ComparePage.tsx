@@ -1,36 +1,41 @@
 import { useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import {
-  CATEGORY_LABELS,
-  ERROR_RESTAURANTS_DESC,
-  ERROR_RESTAURANTS_TITLE,
+  LABELS,
   MAX_COMPARE_COUNT,
   MIN_COMPARE_COUNT,
 } from '../constants/labels'
-import { DemoBanner } from '../features/restaurants/DemoBanner'
+import { ROUTES, toRestaurantDetail } from '../constants/routes'
+import { COMPANY_ID_PARAM, withCompany } from '../features/location/companyQuery'
+import { formatCategory } from '../features/map/format'
+import { DataNotice } from '../features/restaurants/DataNotice'
+import { resolveCompany } from '../features/restaurants/resolveCompany'
 import { RestaurantCompare } from '../features/restaurants/RestaurantCompare'
 import { RestaurantStateBox } from '../features/restaurants/RestaurantStateBox'
-import { restaurantService } from '../services/restaurantService'
-import type { RestaurantCard } from '../types'
+import { isApiError, restaurantService } from '../services'
+import type { Company, Id, RestaurantCard } from '../types'
 import { formatDistanceM } from '../utils/distance'
 import {
-  DEFAULT_FILTER_PARAMS,
   formatPriceKRW,
   parseCompareIds,
   serializeCompareUrl,
 } from '../utils/filters'
 import styles from './ComparePage.module.css'
 
-export interface ComparePageProps {
-  search: string
-  onNavigate: (nextUrl: string, options?: { replace?: boolean }) => void
-}
+/** 아래 "비교 식당 고르기"에 보여 줄 가까운 식당 수 */
+const CANDIDATE_LIMIT = 50
 
-export function ComparePage({ search, onNavigate }: ComparePageProps) {
-  const companyId = new URLSearchParams(search).get('companyId') ?? undefined
+/** 식당 2~3곳 비교 (5번 파트) — 고른 식당을 주소의 ?ids= 에 남긴다. */
+export function ComparePage() {
+  const navigate = useNavigate()
+  const { search } = useLocation()
+  const companyId =
+    new URLSearchParams(search).get(COMPANY_ID_PARAM) ?? undefined
+  const [company, setCompany] = useState<Company | null>(null)
   const [selectedRestaurants, setSelectedRestaurants] = useState<RestaurantCard[]>([])
   const [candidates, setCandidates] = useState<RestaurantCard[]>([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<'companyNotFound' | 'failed' | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
@@ -41,21 +46,26 @@ export function ComparePage({ search, onNavigate }: ComparePageProps) {
       setError(null)
       try {
         const ids = parseCompareIds(search)
+        const resolvedCompany = await resolveCompany(companyId)
         const [selected, allNearby] = await Promise.all([
-          restaurantService.getByIds(ids, companyId),
+          restaurantService.getByIds(ids, resolvedCompany.id),
           restaurantService.getAll({
-            ...DEFAULT_FILTER_PARAMS,
-            companyId,
-            limit: 50,
+            companyId: resolvedCompany.id,
+            limit: CANDIDATE_LIMIT,
           }),
         ])
 
         if (cancelled) return
-        setSelectedRestaurants(selected)
+        setCompany(resolvedCompany)
+        setSelectedRestaurants(selected.data)
         setCandidates(allNearby.data)
-      } catch {
+      } catch (cause: unknown) {
         if (cancelled) return
-        setError(ERROR_RESTAURANTS_TITLE)
+        setError(
+          isApiError(cause) && cause.status === 404
+            ? 'companyNotFound'
+            : 'failed',
+        )
       } finally {
         if (!cancelled) {
           setLoading(false)
@@ -72,7 +82,7 @@ export function ComparePage({ search, onNavigate }: ComparePageProps) {
   const validSelectedIds = selectedRestaurants.map((item) => item.id)
 
   const updateSelectedIds = (nextIds: string[]) => {
-    onNavigate(serializeCompareUrl(nextIds, companyId), { replace: true })
+    navigate(serializeCompareUrl(nextIds, companyId), { replace: true })
   }
 
   const handleToggleCandidate = (restaurantId: string) => {
@@ -90,18 +100,20 @@ export function ComparePage({ search, onNavigate }: ComparePageProps) {
     updateSelectedIds(validSelectedIds.filter((id) => id !== restaurantId))
   }
 
+  const withSelectedCompany = (path: string) =>
+    companyId ? withCompany(path, companyId) : path
+
   const handleBackToList = () => {
-    const suffix = companyId ? `?companyId=${encodeURIComponent(companyId)}` : ''
-    onNavigate(`/restaurants${suffix}`)
+    navigate(withSelectedCompany(ROUTES.RESTAURANTS))
   }
 
-  const handleSelectDetail = (restaurantId: string) => {
-    const suffix = companyId ? `?companyId=${encodeURIComponent(companyId)}` : ''
-    onNavigate(`/restaurants/${restaurantId}${suffix}`)
+  const handleSelectDetail = (restaurantId: Id) => {
+    const path = toRestaurantDetail(restaurantId)
+    navigate(company ? withCompany(path, company.id) : path)
   }
 
   return (
-    <main className={styles.page} aria-label="맛집 비교">
+    <div className={styles.page}>
       <div className={styles.container}>
         <header className={styles.header}>
           <div className={styles.titleRow}>
@@ -119,7 +131,12 @@ export function ComparePage({ search, onNavigate }: ComparePageProps) {
               맛집 목록으로 가기
             </button>
           </div>
-          <DemoBanner />
+          {company && (
+            <DataNotice
+              company={company}
+              restaurants={[...selectedRestaurants, ...candidates]}
+            />
+          )}
         </header>
 
         {loading && (
@@ -129,13 +146,24 @@ export function ComparePage({ search, onNavigate }: ComparePageProps) {
           />
         )}
 
-        {!loading && error && (
+        {!loading && error === 'companyNotFound' && (
+          <RestaurantStateBox
+            variant="error"
+            icon="location_off"
+            title="선택한 회사를 찾을 수 없어요"
+            description="회사 위치를 다시 선택해 주세요."
+            actionLabel="회사 위치 선택하기"
+            onAction={() => navigate(ROUTES.LOCATION)}
+          />
+        )}
+
+        {!loading && error === 'failed' && (
           <RestaurantStateBox
             variant="error"
             icon="error_outline"
-            title={ERROR_RESTAURANTS_TITLE}
-            description={ERROR_RESTAURANTS_DESC}
-            actionLabel="다시 시도하기"
+            title={LABELS.ERROR_TITLE}
+            description={LABELS.ERROR_DESCRIPTION}
+            actionLabel={LABELS.RETRY}
             onAction={() => setReloadKey((prev) => prev + 1)}
           />
         )}
@@ -193,7 +221,7 @@ export function ComparePage({ search, onNavigate }: ComparePageProps) {
                       <div className={styles.pickerCardTop}>
                         <span className={styles.pickerName}>{item.name}</span>
                         <span className={styles.pickerCategory}>
-                          {CATEGORY_LABELS[item.category]}
+                          {formatCategory(item.category)}
                         </span>
                       </div>
                       <p className={`${styles.pickerMeta} bj-tabular-nums`}>
@@ -208,6 +236,6 @@ export function ComparePage({ search, onNavigate }: ComparePageProps) {
           </>
         )}
       </div>
-    </main>
+    </div>
   )
 }

@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router'
+import { ROUTES } from '../../constants/routes'
 import styles from './BottomNav.module.css'
 
 const NAV_ITEMS = [
-  { label: '지도', href: '/map', icon: 'map' },
-  { label: '맛집', href: '/restaurants', icon: 'restaurant' },
-  { label: '비교', href: '/compare', icon: 'compare' },
-  { label: '마이', href: '/my', icon: 'person' },
+  { label: '지도', href: ROUTES.MAP, icon: 'map' },
+  { label: '맛집', href: ROUTES.RESTAURANTS, icon: 'restaurant' },
+  { label: '비교', href: ROUTES.COMPARE, icon: 'compare' },
+  { label: '마이', href: ROUTES.MY, icon: 'person' },
 ] as const
 
 type NavIcon = (typeof NAV_ITEMS)[number]['icon']
@@ -53,55 +54,30 @@ function NavIconGraphic({ name, emphasized }: { name: NavIcon; emphasized: boole
 function isActivePath(currentPath: string, href: string) {
   return (
     currentPath === href ||
-    (href === '/restaurants' && currentPath.startsWith('/restaurants/')) ||
-    (href === '/my' && currentPath.startsWith('/my/'))
+    (href === ROUTES.RESTAURANTS && currentPath.startsWith(`${href}/`)) ||
+    (href === ROUTES.MY && currentPath.startsWith(`${href}/`))
   )
 }
 
 export function BottomNav() {
-  const [currentPath, setCurrentPath] = useState(window.location.pathname)
-
-  useEffect(() => {
-    const handlePopState = () => setCurrentPath(window.location.pathname)
-    window.addEventListener('popstate', handlePopState)
-    return () => window.removeEventListener('popstate', handlePopState)
-  }, [])
-
-  const navigate = (href: string) => {
-    window.history.pushState({}, '', href)
-    window.dispatchEvent(new PopStateEvent('popstate'))
-  }
+  const { pathname } = useLocation()
 
   return (
     <>
       <nav className={styles.nav} aria-label="주요 메뉴">
         {NAV_ITEMS.map(({ label, href, icon }) => {
-          const isActive = isActivePath(currentPath, href)
+          const isActive = isActivePath(pathname, href)
 
           return (
-            <a
+            <Link
               key={href}
               className={`${styles.item}${isActive ? ` ${styles.active}` : ''}`}
-              href={href}
+              to={href}
               aria-current={isActive ? 'page' : undefined}
-              onClick={(event) => {
-                if (
-                  event.button !== 0 ||
-                  event.metaKey ||
-                  event.ctrlKey ||
-                  event.shiftKey ||
-                  event.altKey
-                ) {
-                  return
-                }
-
-                event.preventDefault()
-                navigate(href)
-              }}
             >
               <NavIconGraphic name={icon} emphasized={isActive} />
               <span className={styles.label}>{label}</span>
-            </a>
+            </Link>
           )
         })}
       </nav>
