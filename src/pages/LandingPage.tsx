@@ -1,277 +1,197 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { useState, type FormEvent, type ReactNode } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { SearchBar } from '../components/common/SearchBar'
 import { LABELS } from '../constants/labels'
-import { ROUTES, toRestaurantDetail } from '../constants/routes'
-import { withCompany } from '../features/location/companyQuery'
-import { resolveCompany } from '../features/restaurants/resolveCompany'
-import { formatCategory } from '../features/map/format'
-import { preRegistrationService, restaurantService } from '../services'
-import type { Company, LandingVariant, RestaurantCard } from '../types'
-import { formatDistanceM } from '../utils/distance'
-import { formatPriceKRW, serializeRestaurantQuery } from '../utils/filters'
+import { ROUTES } from '../constants/routes'
+import { preRegistrationService } from '../services'
+import type { LandingVariant } from '../types'
+import { serializeRestaurantQuery } from '../utils/filters'
 import styles from './LandingPage.module.css'
 
-const EMAIL_PATTERN = /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i
-const BENEFITS = [
-  {
-    number: '01',
-    title: '회사 위치 기준',
-    description: '회사 반경 1km 안의 점심 식당을 찾아요.',
+const LANDING_COPY = {
+  A: {
+    eyebrow: '직장인 점심 고민 해결사',
+    title: <>오늘 <span className={styles.titleHighlight}>점심</span>,<br />뭐 먹지?</>,
+    description: '회사 근처 식당을 가격·거리·조건까지 비교하고 3분 만에 결정해요.',
+    benefits: [
+      { number: '01', title: '가격과 거리를 한눈에', description: '회사에서 가까운 식당과 대표 메뉴 가격을 함께 확인해요.' },
+      { number: '02', title: '우리 팀 조건에 딱 맞게', description: '예산, 인원, 혼밥 여부까지 필요한 조건으로 찾아요.' },
+      { number: '03', title: '후기까지 보고 안심', description: '점심 적합도와 실제 이용 후기를 보고 골라요.' },
+    ],
   },
-  {
-    number: '02',
-    title: '조건별 필터링',
-    description: '가격·인원·혼밥·좌석 조건으로 빠르게 골라요.',
+  B: {
+    eyebrow: '점심 메뉴 선택, 이제 가볍게',
+    title: <>메뉴 고민은 짧게,<br />점심은 맛있게.</>,
+    description: '매일 반복되는 점심 고민, 밥잘알이 회사 근처 맛집부터 비교까지 도와드릴게요.',
+    benefits: [
+      { number: '01', title: '회사 근처부터 빠르게', description: '내 회사 주변 1km 안에서 점심 후보를 모아봐요.' },
+      { number: '02', title: '먹고 싶은 조건으로', description: '가격, 음식 종류, 인원에 맞는 식당만 골라봐요.' },
+      { number: '03', title: '여럿이 함께 비교', description: '후보를 나란히 비교하면 메뉴 결정이 쉬워져요.' },
+    ],
   },
-  {
-    number: '03',
-    title: '2~3곳 나란히 비교',
-    description: '거리와 가격, 점심 적합도를 한눈에 비교해요.',
-  },
-] as const
+} satisfies Record<LandingVariant, {
+  eyebrow: string
+  title: ReactNode
+  description: string
+  benefits: { number: string; title: string; description: string }[]
+}>
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function LandingPage() {
+  const { search } = useLocation()
   const navigate = useNavigate()
-  const [searchParams, setSearchParams] = useSearchParams()
-  const variant: LandingVariant = searchParams.get('variant')?.toUpperCase() === 'B' ? 'B' : 'A'
-  const companyId = searchParams.get('companyId') ?? undefined
+  const variant: LandingVariant = new URLSearchParams(search).get('variant') === 'B' ? 'B' : 'A'
+  const copy = LANDING_COPY[variant]
   const [keyword, setKeyword] = useState('')
-  const [company, setCompany] = useState<Company | null>(null)
-  const [restaurants, setRestaurants] = useState<RestaurantCard[]>([])
-  const [isPreviewLoading, setIsPreviewLoading] = useState(true)
-  const [previewError, setPreviewError] = useState(false)
   const [email, setEmail] = useState('')
   const [emailError, setEmailError] = useState('')
-  const [reservationStatus, setReservationStatus] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
-
-  useEffect(() => {
-    let isMounted = true
-
-    async function loadPreview() {
-      setIsPreviewLoading(true)
-      setPreviewError(false)
-      try {
-        const selectedCompany = await resolveCompany(companyId)
-        const { data } = await restaurantService.getAll({
-          companyId: selectedCompany.id,
-          page: 1,
-          limit: 2,
-        })
-        if (isMounted) {
-          setCompany(selectedCompany)
-          setRestaurants(data)
-        }
-      } catch (error) {
-        console.error('랜딩 예시 식당을 불러오지 못했어요.', error)
-        if (isMounted) setPreviewError(true)
-      } finally {
-        if (isMounted) setIsPreviewLoading(false)
-      }
-    }
-
-    void loadPreview()
-    return () => {
-      isMounted = false
-    }
-  }, [companyId])
+  const [isSubmitted, setIsSubmitted] = useState(false)
 
   function handleSearch(value: string) {
-    const params = new URLSearchParams(serializeRestaurantQuery({ q: value }))
-    if (company) params.set('companyId', company.id)
-    const query = params.toString()
+    const query = serializeRestaurantQuery({ q: value })
     navigate(query ? `${ROUTES.RESTAURANTS}?${query}` : ROUTES.RESTAURANTS)
   }
 
-  function handleVariantChange(nextVariant: LandingVariant) {
-    const nextParams = new URLSearchParams(searchParams)
-    nextParams.set('variant', nextVariant)
-    setSearchParams(nextParams)
-  }
-
-  async function handleReservation(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setEmailError('')
-    setReservationStatus('')
-
     const normalizedEmail = email.trim()
+
     if (!EMAIL_PATTERN.test(normalizedEmail)) {
       setEmailError('이메일을 다시 확인해 주세요.')
+      setIsSubmitted(false)
       return
     }
 
-    setIsSubmitting(true)
-    try {
-      await preRegistrationService.submitDemo(variant)
-      setReservationStatus('예약됐어요. 시연용 접수이며 이메일은 저장되지 않았어요.')
-    } catch (error) {
-      console.error('가상 사전예약을 접수하지 못했어요.', error)
-      setEmailError('예약을 접수하지 못했어요. 잠시 후 다시 시도해 주세요.')
-    } finally {
-      setIsSubmitting(false)
-    }
+    await preRegistrationService.submitDemo(variant)
+    setEmailError('')
+    setIsSubmitted(true)
   }
 
-  const headline = variant === 'A'
-    ? <>3분 만에 결정하는 <span>점심</span>, 밥잘알</>
-    : <>오늘 <span>점심</span>, 고민은 3분이면 충분해요</>
-
   return (
-    <div className={styles.page}>
-      <div className={styles.container}>
-        <section className={styles.hero} aria-labelledby="landing-title">
-          <div className={styles.heroCopy}>
-            <div className={styles.variantPicker} aria-label="랜딩 문구 비교">
-              <span>랜딩 문구</span>
-              {(['A', 'B'] as const).map((item) => (
-                <button
-                  className={variant === item ? styles.activeVariant : ''}
-                  type="button"
-                  key={item}
-                  aria-pressed={variant === item}
-                  onClick={() => handleVariantChange(item)}
-                >
-                  {item}안
-                </button>
-              ))}
-            </div>
-            <p className={styles.eyebrow}>오늘 점심, 뭐 먹지?</p>
-            <h1 className={styles.title} id="landing-title">{headline}</h1>
-            <p className={styles.subtitle}>
-              {variant === 'A'
-                ? '회사 반경 1km 안의 식당을 가격·거리·혼밥·좌석 조건으로 빠르게 비교해요.'
-                : '회사 근처 식당을 한눈에 살펴보고, 내 점심에 꼭 맞는 곳을 골라보세요.'}
-            </p>
-            <div className={styles.searchActions}>
-              <SearchBar
-                value={keyword}
-                onChange={setKeyword}
-                onSubmit={handleSearch}
-                placeholder="김치찌개, 돈까스, 회사 근처 검색"
-              />
-              <button
-                className={styles.cta}
-                type="button"
-                onClick={() => navigate(ROUTES.LOCATION)}
-              >
-                1km 맛집 바로 보기
-              </button>
-            </div>
+    <div className={`${styles.page} ${variant === 'B' ? styles.variantB : ''}`}>
+      <nav className={styles.variantPicker} aria-label="랜딩 버전 선택">
+        <span className={styles.variantLabel}>랜딩 미리보기</span>
+        {(['A', 'B'] as const).map((item) => (
+          <Link
+            key={item}
+            className={`${styles.variantLink}${variant === item ? ` ${styles.variantActive}` : ''}`}
+            to={item === 'A' ? ROUTES.LANDING : `${ROUTES.LANDING}?variant=B`}
+            aria-current={variant === item ? 'page' : undefined}
+          >
+            버전 {item}
+          </Link>
+        ))}
+      </nav>
+
+      <section className={styles.hero} aria-labelledby="landing-title">
+        <div className={styles.heroCopy}>
+          <span className={styles.eyebrow}>
+            <span className={styles.eyebrowDot} aria-hidden="true" />
+            {copy.eyebrow}
+          </span>
+          <h1 className={styles.title} id="landing-title">{copy.title}</h1>
+          <p className={styles.description}>{copy.description}</p>
+          <div className={styles.heroActions}>
+            <SearchBar
+              value={keyword}
+              onChange={setKeyword}
+              onSubmit={handleSearch}
+            />
             <button
-              className={styles.locationLink}
+              className={styles.primaryButton}
               type="button"
               onClick={() => navigate(ROUTES.LOCATION)}
             >
-              회사 위치 설정
-              {company && <span>{company.name}</span>}
+              1km 맛집 바로 보기
+              <span aria-hidden="true">→</span>
             </button>
           </div>
+          <a className={styles.preorderLink} href="#preorder">사전예약 체험하기</a>
+        </div>
 
-          <aside className={styles.preview} aria-label="회사 근처 추천 식당 예시">
-            <div className={styles.previewHeader}>
-              <div>
-                <p className={styles.previewEyebrow}>회사 근처 점심 후보</p>
-                <h2>{company?.name ?? '회사 위치를 불러오고 있어요'}</h2>
-              </div>
-              {company && (
-                <span className={styles.demoBadge}>
-                  {company.isDemo ? LABELS.DEMO_DATA : '© OpenStreetMap'}
-                </span>
-              )}
+        <div className={styles.preview} aria-label="밥잘알 맛집 비교 예시">
+          <div className={styles.previewTop}>
+            <div>
+              <span className={styles.previewCaption}>오늘의 점심 후보</span>
+              <strong className={styles.previewLocation}>을지로입구 · 반경 1km</strong>
             </div>
-            {isPreviewLoading && <p className={styles.previewMessage}>식당을 불러오고 있어요.</p>}
-            {previewError && (
-              <div className={styles.previewMessage} role="alert">
-                예시 식당을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.
-              </div>
-            )}
-            {!isPreviewLoading && !previewError && restaurants.length === 0 && (
-              <p className={styles.previewMessage}>주변 식당 예시가 아직 없어요.</p>
-            )}
-            {!isPreviewLoading && !previewError && restaurants.map((restaurant) => (
-              <Link
-                className={styles.restaurantCard}
-                key={restaurant.id}
-                to={company ? withCompany(toRestaurantDetail(restaurant.id), company.id) : toRestaurantDetail(restaurant.id)}
-              >
-                <div className={styles.restaurantHeading}>
-                  <h3>{restaurant.name}</h3>
-                  <span className={styles.rating}>
-                    {restaurant.score === null ? '평가 부족' : `적합도 ${restaurant.score}점`}
-                  </span>
-                </div>
-                <p className={styles.restaurantMeta}>
-                  {formatCategory(restaurant.category)} · {formatDistanceM(restaurant.distanceM)}
-                  {' · '}{formatPriceKRW(restaurant.priceKRW)}
-                </p>
-                <p className={styles.restaurantFeatures}>
-                  {restaurant.soloFriendly === true ? '혼밥 가능' : '혼밥 미확인'}
-                  {' · '}
-                  {restaurant.hasRoom === true ? '룸 있음' : '좌석 정보 확인'}
-                </p>
-              </Link>
-            ))}
-            <Link
-              className={styles.allRestaurantsLink}
-              to={company ? withCompany(ROUTES.RESTAURANTS, company.id) : ROUTES.RESTAURANTS}
-            >
-              맛집 목록 더 보기
-              <span aria-hidden="true">→</span>
-            </Link>
-          </aside>
-        </section>
+            <span className={styles.previewBadge}>2곳 추천</span>
+          </div>
+          <article className={styles.restaurantCard}>
+            <div className={styles.restaurantIcon} aria-hidden="true">🍲</div>
+            <div className={styles.restaurantInfo}>
+              <strong>든든한 김치찌개</strong>
+              <span>한식 · 혼밥 가능 · 420m</span>
+            </div>
+            <strong className={styles.price}>9,000원</strong>
+          </article>
+          <article className={styles.restaurantCard}>
+            <div className={`${styles.restaurantIcon} ${styles.noodleIcon}`} aria-hidden="true">🍜</div>
+            <div className={styles.restaurantInfo}>
+              <strong>오늘의 국수집</strong>
+              <span>분식 · 4인 테이블 · 510m</span>
+            </div>
+            <strong className={styles.price}>8,500원</strong>
+          </article>
+          <div className={styles.compareHint}>
+            <span className={styles.compareCheck} aria-hidden="true">✓</span>
+            가격과 거리, 한 번에 비교해요
+          </div>
+          <span className={styles.demoBadge}>{LABELS.DEMO_DATA}</span>
+        </div>
+      </section>
 
-        <section className={styles.benefits} aria-labelledby="benefits-title">
-          <div className={styles.sectionHeading}>
-            <p className={styles.eyebrow}>LUNCH, MADE SIMPLE</p>
-            <h2 id="benefits-title">이렇게 찾으면 3분이면 충분해요</h2>
-          </div>
-          <div className={styles.benefitGrid}>
-            {BENEFITS.map((benefit) => (
-              <article className={styles.benefitCard} key={benefit.number}>
-                <span>{benefit.number}</span>
-                <h3>{benefit.title}</h3>
-                <p>{benefit.description}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+      <section className={styles.benefitsSection} aria-labelledby="benefits-title">
+        <div className={styles.sectionHeading}>
+          <span className={styles.sectionEyebrow}>WHY 밥잘알</span>
+          <h2 id="benefits-title">점심 결정이 쉬워지는 이유</h2>
+        </div>
+        <div className={styles.benefits}>
+          {copy.benefits.map((benefit) => (
+            <article className={styles.benefitCard} key={benefit.number}>
+              <span className={styles.benefitNumber}>{benefit.number}</span>
+              <h3>{benefit.title}</h3>
+              <p>{benefit.description}</p>
+            </article>
+          ))}
+        </div>
+      </section>
 
-        <section className={styles.reservation} aria-labelledby="reservation-title">
-          <div className={styles.reservationCopy}>
-            <p className={styles.eyebrow}>COMING SOON</p>
-            <h2 id="reservation-title">
-              {variant === 'A' ? '정식 오픈 소식을 먼저 받아보세요' : '다음 점심 고민, 가장 먼저 덜어드릴게요'}
-            </h2>
-            <p>{LABELS.DEMO_PRE_REGISTRATION}</p>
-          </div>
-          <form className={styles.reservationForm} noValidate onSubmit={(event) => void handleReservation(event)}>
-            <label className={styles.srOnly} htmlFor="reservation-email">회사 이메일</label>
+      <section className={styles.preorder} id="preorder" aria-labelledby="preorder-title">
+        <div className={styles.preorderCopy}>
+          <span className={styles.sectionEyebrow}>COMING SOON</span>
+          <h2 id="preorder-title">점심 고민 없는 하루,<br />먼저 만나보세요.</h2>
+          <p>사전예약이 어떻게 진행되는지 미리 체험해 보세요.</p>
+        </div>
+        <form className={styles.preorderForm} onSubmit={handleSubmit} noValidate>
+          <label className={styles.srOnly} htmlFor="preorder-email">이메일 주소</label>
+          <div className={styles.formRow}>
             <input
-              className={emailError ? styles.emailInputError : styles.emailInput}
-              id="reservation-email"
+              className={`${styles.emailInput}${emailError ? ` ${styles.emailInvalid}` : ''}`}
+              id="preorder-email"
               type="email"
-              inputMode="email"
               autoComplete="email"
-              placeholder="회사 이메일 입력 (시연용)"
+              inputMode="email"
+              placeholder="이메일 주소를 입력해 주세요"
               value={email}
-              aria-invalid={emailError ? true : undefined}
-              aria-describedby={emailError ? 'reservation-feedback' : undefined}
+              aria-invalid={Boolean(emailError)}
+              aria-describedby={emailError ? 'preorder-error' : undefined}
               onChange={(event) => {
                 setEmail(event.currentTarget.value)
                 setEmailError('')
-                setReservationStatus('')
+                setIsSubmitted(false)
               }}
             />
-            <button className={styles.reservationButton} type="submit" disabled={isSubmitting}>
-              {isSubmitting ? '접수 중…' : '가상 사전예약 접수하기'}
+            <button className={styles.submitButton} type="submit">
+              가상 사전예약하기
             </button>
-            {emailError && <p className={styles.formError} id="reservation-feedback" role="alert">{emailError}</p>}
-            {reservationStatus && <p className={styles.formSuccess} role="status">{reservationStatus}</p>}
-          </form>
-        </section>
-      </div>
+          </div>
+          {emailError && <p className={styles.errorMessage} id="preorder-error" role="alert">{emailError}</p>}
+          {isSubmitted && <p className={styles.successMessage} role="status">예약됐어요. 시연용 접수라 이메일은 저장되지 않았어요.</p>}
+          <p className={styles.privacyNote}>{LABELS.DEMO_PRE_REGISTRATION}</p>
+        </form>
+      </section>
     </div>
   )
 }

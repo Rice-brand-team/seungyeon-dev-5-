@@ -1,334 +1,415 @@
 .page {
-  flex: 1;
-  padding: var(--bj-space-8) var(--bj-space-6) var(--bj-space-12);
-  background: var(--bj-bg-canvas);
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: 20px 24px 72px;
 }
 
-.container {
-  width: min(1200px, 100%);
-  margin: 0 auto;
+.variantPicker {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.variantLabel {
+  margin-right: 4px;
+  color: var(--bj-text-tertiary);
+  font-size: 13px;
+}
+
+.variantLink {
+  min-height: 34px;
+  padding: 6px 14px;
+  border: 1px solid var(--bj-border-default);
+  border-radius: var(--bj-radius-full);
+  color: var(--bj-text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  transition:
+    background-color var(--bj-dur-base) var(--bj-ease),
+    color var(--bj-dur-base) var(--bj-ease),
+    border-color var(--bj-dur-base) var(--bj-ease);
+}
+
+.variantLink:hover {
+  border-color: var(--bj-border-brand);
+  background: var(--bj-bg-surface);
+}
+
+.variantActive {
+  border-color: var(--bj-grey-900);
+  background: var(--bj-grey-900);
+  color: var(--bj-white);
 }
 
 .hero {
+  min-height: 400px;
+  padding: clamp(32px, 6vw, 72px);
+  border-radius: 28px;
+  background: var(--bj-bg-surface);
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(360px, 0.92fr);
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.82fr);
   align-items: center;
-  gap: clamp(32px, 6vw, 80px);
-  padding: clamp(28px, 5vw, 64px) clamp(20px, 4vw, 48px);
+  gap: clamp(28px, 6vw, 72px);
 }
 
 .heroCopy {
   min-width: 0;
 }
 
-.variantPicker {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--bj-space-1);
-  margin-bottom: var(--bj-space-8);
-  padding: 4px;
-  border: 1px solid var(--bj-border-default);
-  border-radius: var(--bj-radius-full);
-  background: var(--bj-bg-subtle);
-  color: var(--bj-text-tertiary);
-  font-size: 12px;
-}
-
-.variantPicker > span {
-  padding: 0 var(--bj-space-2);
-}
-
-.variantPicker button {
-  min-height: 32px;
-  padding: 0 var(--bj-space-3);
-  border: 0;
-  border-radius: var(--bj-radius-full);
-  background: transparent;
-  color: var(--bj-text-secondary);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.variantPicker button.activeVariant {
-  background: var(--bj-bg-layered);
-  color: var(--bj-text-accent);
-  box-shadow: var(--bj-shadow-1);
-}
-
-.eyebrow {
+.eyebrow,
+.sectionEyebrow {
   color: var(--bj-text-accent);
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.04em;
 }
 
-.title {
-  max-width: 620px;
-  margin-top: var(--bj-space-3);
-  color: var(--bj-text-primary);
-  font-size: clamp(36px, 4.5vw, 56px);
-  font-weight: 900;
-  line-height: 1.2;
-  letter-spacing: -0.045em;
-  word-break: keep-all;
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
 }
 
-.title span {
+.eyebrowDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bj-fill-accent);
+  box-shadow: 0 0 0 4px var(--bj-amber-100);
+}
+
+.title {
+  color: var(--bj-text-primary);
+  font-size: clamp(40px, 5.2vw, 64px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.055em;
+}
+
+.titleHighlight {
   color: var(--bj-amber-500);
 }
 
-.subtitle {
-  max-width: 520px;
-  margin-top: var(--bj-space-4);
+.description {
+  max-width: 460px;
+  margin-top: 18px;
   color: var(--bj-text-secondary);
   font-size: 17px;
   line-height: 1.7;
-  word-break: keep-all;
 }
 
-.searchActions {
+.heroActions {
+  width: min(460px, 100%);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--bj-space-2);
-  margin-top: var(--bj-space-6);
+  gap: 12px;
+  margin-top: 30px;
 }
 
-.cta,
-.reservationButton {
-  min-height: 48px;
-  padding: 0 var(--bj-space-5);
+.heroActions .primaryButton {
+  width: 100%;
+}
+
+.primaryButton,
+.submitButton {
+  min-height: 52px;
+  padding: 0 22px;
   border: 0;
   border-radius: var(--bj-radius-m);
   background: var(--bj-fill-primary);
   color: var(--bj-text-on-primary);
-  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 15px;
   font-weight: 800;
-  white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--bj-dur-base) var(--bj-ease);
+  transition:
+    background-color var(--bj-dur-base) var(--bj-ease),
+    transform var(--bj-dur-fast) var(--bj-ease);
 }
 
-.cta:hover,
-.reservationButton:hover:not(:disabled) {
+.primaryButton:hover,
+.submitButton:hover {
   background: var(--bj-fill-primary-hover);
 }
 
-.cta:active,
-.reservationButton:active:not(:disabled) {
-  background: var(--bj-press-overlay);
+.primaryButton:active,
+.submitButton:active {
+  transform: translateY(1px);
 }
 
-.locationLink {
-  min-height: 44px;
-  margin-top: var(--bj-space-2);
-  padding: 0;
-  border: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--bj-space-2);
-  background: transparent;
-  color: var(--bj-text-accent);
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
+.primaryButton span {
+  font-size: 19px;
 }
 
-.locationLink span {
+.preorderLink {
+  display: inline-block;
+  margin-top: 12px;
   color: var(--bj-text-tertiary);
-  font-weight: 500;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.preorderLink:hover {
+  color: var(--bj-text-accent);
 }
 
 .preview {
-  min-width: 0;
-  padding: clamp(18px, 2.5vw, 28px);
-  border: 1px solid var(--bj-border-brand);
-  border-radius: var(--bj-radius-2xl);
-  display: flex;
-  flex-direction: column;
-  gap: var(--bj-space-3);
-  background: var(--bj-bg-surface);
+  padding: 22px;
+  border: 1px solid var(--bj-border-default);
+  border-radius: 22px;
+  background: var(--bj-bg-layered);
+  box-shadow: var(--bj-shadow-2);
 }
 
-.previewHeader {
+.previewTop {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--bj-space-2);
-  margin-bottom: var(--bj-space-1);
+  gap: 12px;
+  margin-bottom: 18px;
 }
 
-.previewEyebrow {
-  color: var(--bj-text-accent);
-  font-size: 11px;
-  font-weight: 700;
+.previewTop > div {
+  display: grid;
+  gap: 4px;
 }
 
-.previewHeader h2 {
-  margin-top: 4px;
-  font-size: 18px;
-  font-weight: 800;
+.previewCaption {
+  color: var(--bj-text-tertiary);
+  font-size: 12px;
 }
 
-.demoBadge {
-  flex: 0 0 auto;
-  padding: 4px 8px;
+.previewLocation {
+  font-size: 16px;
+}
+
+.previewBadge {
+  padding: 5px 9px;
   border-radius: var(--bj-radius-full);
-  background: var(--bj-blue-50);
-  color: var(--bj-blue-500);
-  font-size: 10px;
-  font-weight: 700;
+  background: var(--bj-amber-50);
+  color: var(--bj-text-accent);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
 }
 
 .restaurantCard {
-  padding: var(--bj-space-4);
+  min-height: 78px;
+  padding: 12px;
   border: 1px solid var(--bj-border-default);
   border-radius: var(--bj-radius-m);
-  background: var(--bj-bg-layered);
-  transition:
-    border-color var(--bj-dur-base) var(--bj-ease),
-    transform var(--bj-dur-base) var(--bj-ease);
-}
-
-.restaurantCard:hover {
-  transform: translateY(-2px);
-  border-color: var(--bj-border-brand);
-}
-
-.restaurantHeading {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--bj-space-2);
+  align-items: center;
+  gap: 12px;
 }
 
-.restaurantHeading h3 {
+.restaurantCard + .restaurantCard {
+  margin-top: 10px;
+}
+
+.restaurantIcon {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--bj-radius-s);
+  background: var(--bj-amber-100);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+}
+
+.noodleIcon {
+  background: var(--bj-grey-100);
+}
+
+.restaurantInfo {
   min-width: 0;
-  font-size: 15px;
-  font-weight: 800;
-  word-break: keep-all;
+  display: grid;
+  gap: 4px;
 }
 
-.rating {
-  flex: 0 0 auto;
-  color: var(--bj-text-accent);
-  font-size: 11px;
-  font-weight: 800;
+.restaurantInfo strong {
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.restaurantMeta,
-.restaurantFeatures {
-  margin-top: 7px;
-  color: var(--bj-text-secondary);
+.restaurantInfo span {
+  color: var(--bj-text-tertiary);
   font-size: 12px;
 }
 
-.restaurantFeatures {
-  padding-top: 8px;
-  border-top: 1px solid var(--bj-border-subtle);
-  color: var(--bj-text-tertiary);
-}
-
-.previewMessage {
-  padding: var(--bj-space-4);
-  border-radius: var(--bj-radius-m);
-  background: var(--bj-bg-layered);
-  color: var(--bj-text-secondary);
+.price {
+  margin-left: auto;
   font-size: 13px;
+  white-space: nowrap;
 }
 
-.allRestaurantsLink {
-  min-height: 40px;
+.compareHint {
+  margin-top: 16px;
+  color: var(--bj-text-secondary);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  color: var(--bj-text-accent);
+  gap: 8px;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
-.benefits {
-  padding: var(--bj-space-8) clamp(20px, 4vw, 48px);
-  border-top: 1px solid var(--bj-border-default);
+.compareCheck {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bj-green-50);
+  color: var(--bj-green-500);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+}
+
+.demoBadge {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 5px 9px;
+  border-radius: var(--bj-radius-full);
+  background: var(--bj-blue-50);
+  color: var(--bj-blue-500);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.benefitsSection {
+  padding: 64px 0;
 }
 
 .sectionHeading {
-  margin-bottom: var(--bj-space-5);
+  margin-bottom: 24px;
 }
 
 .sectionHeading h2 {
-  margin-top: var(--bj-space-1);
-  font-size: 24px;
+  margin-top: 7px;
+  font-size: clamp(23px, 3vw, 30px);
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.04em;
 }
 
-.benefitGrid {
+.benefits {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--bj-space-4);
+  gap: 14px;
 }
 
 .benefitCard {
-  min-height: 136px;
-  padding: var(--bj-space-4);
-  border-top: 2px solid var(--bj-amber-400);
-  background: var(--bj-bg-subtle);
+  min-height: 160px;
+  padding: 22px;
+  border: 1px solid var(--bj-border-default);
+  border-radius: var(--bj-radius-l);
+  background: var(--bj-bg-layered);
 }
 
-.benefitCard > span {
+.benefitNumber {
   color: var(--bj-text-accent);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
 }
 
 .benefitCard h3 {
-  margin-top: var(--bj-space-2);
-  font-size: 16px;
+  margin-top: 18px;
+  font-size: 17px;
   font-weight: 800;
 }
 
 .benefitCard p {
-  margin-top: 5px;
+  margin-top: 7px;
   color: var(--bj-text-secondary);
   font-size: 13px;
-  line-height: 1.55;
-  word-break: keep-all;
+  line-height: 1.6;
 }
 
-.reservation {
-  padding: var(--bj-space-6) clamp(20px, 4vw, 48px);
-  border-radius: var(--bj-radius-l);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--bj-space-6);
+.preorder {
+  padding: clamp(26px, 5vw, 48px);
+  border-radius: 22px;
   background: var(--bj-bg-subtle);
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(360px, 1.1fr);
+  align-items: center;
+  gap: 32px;
+  scroll-margin-top: 84px;
 }
 
-.reservationCopy {
-  max-width: 440px;
+.preorderCopy h2 {
+  margin-top: 8px;
+  font-size: clamp(23px, 3vw, 30px);
+  line-height: 1.35;
+  letter-spacing: -0.04em;
 }
 
-.reservationCopy h2 {
-  margin-top: var(--bj-space-1);
-  font-size: 20px;
-  font-weight: 800;
-  word-break: keep-all;
-}
-
-.reservationCopy > p:last-child {
-  margin-top: var(--bj-space-2);
+.preorderCopy p {
+  margin-top: 10px;
   color: var(--bj-text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.preorderForm {
+  min-width: 0;
+}
+
+.formRow {
+  display: flex;
+  gap: 8px;
+}
+
+.emailInput {
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 15px;
+  border: 1px solid var(--bj-border-default);
+  border-radius: var(--bj-radius-m);
+  background: var(--bj-bg-layered);
+  color: var(--bj-text-primary);
+  font-size: 14px;
+}
+
+.emailInput::placeholder {
+  color: var(--bj-text-placeholder);
+}
+
+.emailInvalid {
+  border-color: var(--bj-red-500);
+}
+
+.submitButton {
+  flex: 0 0 auto;
+  padding: 0 18px;
+  white-space: nowrap;
+}
+
+.errorMessage,
+.successMessage,
+.privacyNote {
+  margin-top: 9px;
   font-size: 12px;
   line-height: 1.5;
 }
 
-.reservationForm {
-  width: min(520px, 100%);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--bj-space-2);
+.errorMessage {
+  color: var(--bj-red-500);
+}
+
+.successMessage {
+  color: var(--bj-green-500);
+  font-weight: 700;
+}
+
+.privacyNote {
+  color: var(--bj-text-tertiary);
 }
 
 .srOnly {
@@ -343,161 +424,132 @@
   border: 0;
 }
 
-.emailInput,
-.emailInputError {
-  width: 100%;
-  min-width: 0;
-  min-height: 48px;
-  padding: 0 var(--bj-space-4);
-  border: 1px solid var(--bj-border-default);
-  border-radius: var(--bj-radius-m);
-  background: var(--bj-bg-layered);
-  color: var(--bj-text-primary);
-  font-size: 14px;
-}
-
-.emailInput::placeholder,
-.emailInputError::placeholder {
-  color: var(--bj-text-placeholder);
-}
-
-.emailInputError {
-  border-color: var(--bj-red-500);
-}
-
-.reservationButton {
+.variantB .hero {
+  min-height: 350px;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.65fr);
   background: var(--bj-grey-900);
+}
+
+.variantB .heroCopy {
+  text-align: center;
+}
+
+.variantB .eyebrow {
+  color: var(--bj-amber-400);
+}
+
+.variantB .title {
   color: var(--bj-white);
+  font-size: clamp(36px, 4.8vw, 56px);
 }
 
-.reservationButton:hover:not(:disabled) {
-  background: var(--bj-grey-800);
+.variantB .description {
+  margin-right: auto;
+  margin-left: auto;
+  color: var(--bj-grey-200);
 }
 
-.reservationButton:disabled {
-  opacity: var(--bj-disabled-opacity);
-  cursor: not-allowed;
+.variantB .preorderLink {
+  color: var(--bj-grey-200);
 }
 
-.formError,
-.formSuccess {
-  grid-column: 1 / -1;
-  font-size: 13px;
-  line-height: 1.5;
+.variantB .preorderLink:hover {
+  color: var(--bj-amber-400);
 }
 
-.formError {
-  color: var(--bj-red-500);
+.variantB .heroActions {
+  margin-right: auto;
+  margin-left: auto;
 }
 
-.formSuccess {
-  color: var(--bj-green-500);
-  font-weight: 700;
+.variantB .preview {
+  border-color: rgba(255, 255, 255, 0.15);
 }
 
-@media (max-width: 900px) {
-  .hero {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--bj-space-6);
-  }
-
-  .heroCopy {
-    max-width: 720px;
-  }
-
-  .preview {
-    width: 100%;
-  }
-}
-
-@media (max-width: 767px) {
+@media (max-width: 760px) {
   .page {
-    padding: var(--bj-space-4) var(--bj-space-4) 100px;
-  }
-
-  .hero {
-    gap: var(--bj-space-5);
-    padding: var(--bj-space-4) 0 var(--bj-space-6);
+    padding: 12px 16px 40px;
   }
 
   .variantPicker {
-    margin-bottom: var(--bj-space-5);
+    margin-bottom: 12px;
   }
 
-  .title {
-    font-size: clamp(32px, 9vw, 40px);
-  }
-
-  .subtitle {
-    font-size: 14px;
-  }
-
-  .searchActions {
+  .hero,
+  .variantB .hero {
+    min-height: 0;
+    padding: 30px 22px;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--bj-space-2);
-    margin-top: var(--bj-space-4);
+    gap: 28px;
+    border-radius: 22px;
   }
 
-  .cta {
-    width: 100%;
-    min-height: 52px;
+  .title,
+  .variantB .title {
+    font-size: clamp(38px, 11vw, 54px);
+  }
+
+  .description {
+    margin-top: 14px;
+    font-size: 15px;
+  }
+
+  .heroActions {
+    margin-top: 22px;
   }
 
   .preview {
-    padding: var(--bj-space-4);
+    padding: 17px;
   }
 
-  .previewHeader {
-    flex-wrap: wrap;
+  .benefitsSection {
+    padding: 44px 0;
   }
 
   .benefits {
-    padding: var(--bj-space-6) 0;
-  }
-
-  .sectionHeading h2 {
-    font-size: 21px;
-  }
-
-  .benefitGrid {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--bj-space-2);
+    gap: 10px;
   }
 
   .benefitCard {
     min-height: 0;
-    padding: var(--bj-space-3) var(--bj-space-4);
+    padding: 18px;
   }
 
   .benefitCard h3 {
-    margin-top: var(--bj-space-1);
+    margin-top: 10px;
   }
 
-  .reservation {
-    align-items: stretch;
-    flex-direction: column;
-    gap: var(--bj-space-4);
-    padding: var(--bj-space-4);
-  }
-
-  .reservationCopy h2 {
-    font-size: 18px;
-  }
-
-  .reservationForm {
+  .preorder {
+    padding: 24px 18px;
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .reservationButton {
-    width: 100%;
-    min-height: 52px;
+    gap: 20px;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .restaurantCard,
-  .cta,
-  .reservationButton {
-    transition: none;
+@media (max-width: 460px) {
+  .formRow {
+    flex-direction: column;
+  }
+
+  .submitButton {
+    width: 100%;
+  }
+
+  .restaurantCard {
+    gap: 9px;
+    padding: 10px;
+  }
+
+  .restaurantInfo strong {
+    font-size: 13px;
+  }
+
+  .restaurantInfo span {
+    font-size: 11px;
+  }
+
+  .price {
+    font-size: 12px;
   }
 }

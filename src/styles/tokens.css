@@ -1,5 +1,5 @@
 /* ==========================================================================
-   1. Webfonts (Noonnu CDN — OFL 상업적 무료 사용 가능)
+   1. Webfonts
    ========================================================================== */
 
 @font-face {
@@ -74,7 +74,7 @@
   font-display: swap;
 }
 
-/* 메인 로고 전용: 카페24 써라운드 (https://noonnu.cc/font_page/669) */
+/* 로고 글꼴 폴백: 카페24 써라운드 */
 @font-face {
   font-family: 'Cafe24Surround';
   src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2105_2@1.0/Cafe24Ssurround.woff') format('woff');
@@ -83,7 +83,7 @@
   font-display: swap;
 }
 
-/* 기본 UI/본문/제목 가변 폰트: 스위트 Variable (https://noonnu.cc/font_page/1150) */
+/* UI 글꼴 폴백: 스위트 Variable */
 @font-face {
   font-family: 'SweetVariable';
   src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611030107@font-variable-1150/variable-1150/SUITE-Variable.woff2') format('woff2');
@@ -92,7 +92,7 @@
   font-display: swap;
 }
 
-/* 스위트 정적 폴백 (가변 폰트 미지원 환경 대비) */
+/* 스위트 정적 폴백 */
 @font-face {
   font-family: 'Sweet';
   src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-2@1.0/SUITE-Light.woff2') format('woff2');

@@ -59,8 +59,7 @@ figma_master: "https://www.figma.com/design/xZgsQadej1tS3FyzwgYik3"
 
 | 역할 | 웹 폰트 (CSS) | Figma 프리뷰 폴백 | 사용 범위 |
 |---|---|---|---|
-| **메인 로고** | `Cafe24Surround` | `Noto Sans KR Black` | 상단 헤더 워드마크(`밥잘알`), 히어로 브랜드 타이틀만 허용 |
-| **UI · 본문 · 제목** | `SweetVariable`, `Sweet` | `Noto Sans KR` | 모든 헤딩, 카드, 버튼, 입력창, 표, 배지 (기본 본문 `15px / 1.50`) |
+| **브랜드 · UI · 본문 · 제목** | `SchoolSafeMicrocosm` (100–900) | `Noto Sans KR` | 상단 워드마크를 포함한 모든 텍스트 (기본 본문 `15px / 1.50`) |
 | **아이콘** | `Material Symbols Rounded` | `Material Symbols Rounded` | 기본 `FILL 0`, 활성 탭·찜 하트·채운 별점만 `FILL 1` (`16 / 20 / 24px`) |
 
 - **고정폭 숫자 (`font-variant-numeric: tabular-nums`) 필수**: 가격(`9,000원`), 거리(`420m`), 점심 적합도(`82점`), 좌석(`최대 4인`), 리뷰 수(`리뷰 8`).
