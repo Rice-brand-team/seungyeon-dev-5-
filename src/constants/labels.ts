@@ -17,7 +17,7 @@ export const LABELS = {
   DEMO_PRE_REGISTRATION:
     '시연용 가상 사전예약이에요. 실제 연락처는 저장되지 않아요.',
   DEMO_NOTIFICATION:
-    '설정 상태만 저장되는 시연 화면이에요. 실제 푸시 알림은 발송되지 않아요.',
+    '브라우저 알림은 앱이 열려 있고 알림 권한이 허용된 동안 설정한 시간에 하루 한 번 표시돼요.',
 
   /** 값이 null일 때 */
   UNKNOWN: '미확인',

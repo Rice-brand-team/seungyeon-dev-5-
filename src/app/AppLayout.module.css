@@ -15,6 +15,26 @@
   width: 100%;
 }
 
+.notificationToast {
+  position: fixed;
+  right: var(--bj-space-4);
+  bottom: calc(var(--layout-tab-height) + var(--bj-space-4));
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: var(--bj-space-2);
+  padding: var(--bj-space-3) var(--bj-space-4);
+  border-radius: var(--bj-radius-l);
+  background: var(--bj-grey-900);
+  color: var(--bj-white);
+  box-shadow: var(--bj-shadow-toast);
+  font-weight: 700;
+}
+
+.notificationToast > span {
+  color: var(--bj-amber-400);
+}
+
 @media (max-width: 767px) {
   .layout {
     --layout-header-height: 56px;

@@ -2,6 +2,7 @@ import { Outlet, useNavigate } from 'react-router'
 import { BottomNav } from '../components/common/BottomNav'
 import { Header } from '../components/common/Header'
 import { ROUTES } from '../constants/routes'
+import { LunchNotificationScheduler } from './LunchNotificationScheduler'
 import styles from './AppLayout.module.css'
 
 /**
@@ -13,6 +14,7 @@ export function AppLayout() {
 
   return (
     <div className={styles.layout}>
+      <LunchNotificationScheduler />
       <Header
         onLocationClick={() => navigate(ROUTES.LOCATION)}
         onLoginClick={() => navigate(ROUTES.LOGIN)}
