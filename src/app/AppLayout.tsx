@@ -3,6 +3,7 @@ import { BottomNav } from '../components/common/BottomNav'
 import { Header } from '../components/common/Header'
 import { withCompany } from '../features/location/companyQuery'
 import { ROUTES } from '../constants/routes'
+import { LunchNotificationScheduler } from './LunchNotificationScheduler'
 import styles from './AppLayout.module.css'
 import { useSelectedCompany } from './useSelectedCompany'
 
@@ -17,6 +18,7 @@ export function AppLayout() {
 
   return (
     <div className={styles.layout}>
+      <LunchNotificationScheduler />
       <Header
         locationName={companyName}
         onLocationClick={() =>
