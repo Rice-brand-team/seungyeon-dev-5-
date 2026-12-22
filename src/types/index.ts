@@ -73,7 +73,7 @@ export interface RestaurantRecord {
   kidsPolicy: Policy | null
   petPolicy: Policy | null
   smokingArea: boolean | null
-  /** 카카오맵 상세 페이지 주소 (메뉴 · 가격 확인용). 예시 데이터에는 없다. */
+  /** 네이버 지도에서 이 식당을 찾는 주소 (메뉴 · 가격 확인용). 예시 데이터에는 없다. */
   placeUrl?: string | null
   /** 예시 데이터는 true, 실제 식당은 false */
   isDemo: boolean
@@ -154,7 +154,7 @@ export interface RestaurantCard {
   /** 점심 적합도 0~100. 평가가 3건 미만이면 null ("평가 부족"). */
   score: number | null
   reviewCount: number
-  /** 카카오맵 상세 페이지 주소. 없으면 null. */
+  /** 네이버 지도에서 이 식당을 찾는 주소. 없으면 null. */
   placeUrl: string | null
   isDemo: boolean
 }
@@ -179,7 +179,7 @@ export interface Review extends ReviewRecord {
   authorDisplayName: string
 }
 
-/** 점심 알림 설정. 실제 알림은 발송되지 않는다. */
+/** 브라우저 점심 알림 설정과 마지막 발송일. */
 export interface NotificationSetting {
   userId: Id
   enabled: boolean
