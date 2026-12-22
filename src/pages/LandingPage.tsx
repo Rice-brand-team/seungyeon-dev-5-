@@ -1,15 +1,17 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
+import { SearchBar } from '../components/common/SearchBar'
 import { LABELS } from '../constants/labels'
 import { ROUTES } from '../constants/routes'
 import { preRegistrationService } from '../services'
 import type { LandingVariant } from '../types'
+import { serializeRestaurantQuery } from '../utils/filters'
 import styles from './LandingPage.module.css'
 
 const LANDING_COPY = {
   A: {
     eyebrow: '직장인 점심 고민 해결사',
-    title: <>오늘 점심,<br />뭐 먹지?</>,
+    title: <>오늘 <span className={styles.titleHighlight}>점심</span>,<br />뭐 먹지?</>,
     description: '회사 근처 식당을 가격·거리·조건까지 비교하고 3분 만에 결정해요.',
     benefits: [
       { number: '01', title: '가격과 거리를 한눈에', description: '회사에서 가까운 식당과 대표 메뉴 가격을 함께 확인해요.' },
@@ -38,11 +40,18 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function LandingPage() {
   const { search } = useLocation()
+  const navigate = useNavigate()
   const variant: LandingVariant = new URLSearchParams(search).get('variant') === 'B' ? 'B' : 'A'
   const copy = LANDING_COPY[variant]
+  const [keyword, setKeyword] = useState('')
   const [email, setEmail] = useState('')
   const [emailError, setEmailError] = useState('')
   const [isSubmitted, setIsSubmitted] = useState(false)
+
+  function handleSearch(value: string) {
+    const query = serializeRestaurantQuery({ q: value })
+    navigate(query ? `${ROUTES.RESTAURANTS}?${query}` : ROUTES.RESTAURANTS)
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -84,12 +93,21 @@ export function LandingPage() {
           <h1 className={styles.title} id="landing-title">{copy.title}</h1>
           <p className={styles.description}>{copy.description}</p>
           <div className={styles.heroActions}>
-            <a className={styles.primaryButton} href="#preorder">
-              지금 사전예약하기
+            <SearchBar
+              value={keyword}
+              onChange={setKeyword}
+              onSubmit={handleSearch}
+            />
+            <button
+              className={styles.primaryButton}
+              type="button"
+              onClick={() => navigate(ROUTES.LOCATION)}
+            >
+              1km 맛집 바로 보기
               <span aria-hidden="true">→</span>
-            </a>
-            <span className={styles.heroNote}>회사 근처 점심을 더 쉽게</span>
+            </button>
           </div>
+          <a className={styles.preorderLink} href="#preorder">사전예약 소식 먼저 받기</a>
         </div>
 
         <div className={styles.preview} aria-label="밥잘알 맛집 비교 예시">

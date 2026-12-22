@@ -72,13 +72,15 @@ colors:
   dark-blue-50: oklch(0.265 0.042 256)        # #19283D — 다크 정보/시연 배지 배경
 
 fonts:
-  logo-family: "'Cafe24Surround', 'SweetVariable', 'Sweet', sans-serif"
-  logo-src: "https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2105_2@1.0/Cafe24Ssurround.woff"
-  logo-reference: "https://noonnu.cc/font_page/669"
-  ui-family: "'SweetVariable', 'Sweet', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif"
-  ui-variable-src: "https://cdn.jsdelivr.net/gh/Project-Noonnu/2611030107@font-variable-1150/variable-1150/SUITE-Variable.woff2"
-  ui-static-base: "https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-2@1.0/"
-  ui-reference: "https://noonnu.cc/font_page/1150"
+  logo-family: "'SchoolSafeMicrocosm', 'Cafe24Surround', 'SweetVariable', 'Sweet', sans-serif"
+  fallback-logo-src: "https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2105_2@1.0/Cafe24Ssurround.woff"
+  fallback-logo-reference: "https://noonnu.cc/font_page/669"
+  ui-family: "'SchoolSafeMicrocosm', 'SweetVariable', 'Sweet', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif"
+  primary-font-src: "https://cdn.jsdelivr.net/gh/Project-Noonnu/2611271113@hakgyoansimsowoojuttf-thin/hakgyoansimsowoojuttf-thin/"
+  primary-font-weights: "100, 200, 300, 400, 500, 600, 700, 800, 900"
+  fallback-ui-variable-src: "https://cdn.jsdelivr.net/gh/Project-Noonnu/2611030107@font-variable-1150/variable-1150/SUITE-Variable.woff2"
+  fallback-ui-static-base: "https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-2@1.0/"
+  fallback-ui-reference: "https://noonnu.cc/font_page/1150"
   icon-family: "'Material Symbols Rounded'"
   icon-src: "https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap"
   icon-license: "Apache-2.0 (Google Material Symbols)"
@@ -225,7 +227,7 @@ opacity:
 # 밥잘알 (BapJallal) — UI/UX Design Guide (`bapjallal.md`)
 
 > **AI 바이브 코딩 단일 UI/UX 기준서 (Single Source of Truth)**
-> 본 문서는 토스 디자인 시스템(`docs/toss.md`)의 절제된 정보 위계·공격적 라운드·해요체 UX·모바일 퍼스트 인터랙션 문법을 기반으로, **밥잘알(직장인 점심 맛집 탐색 웹서비스)**의 브랜드 컬러(`#F5A623`, `#E67E22`, `#FFF7ED`), 전용 웹폰트(`Cafe24Surround`, `Sweet`), Google Material Symbols Rounded 아이콘, 도메인 규칙(`docs/밥잘알_AI공동개발_통합설계계약서_v2.md`)을 결합한 UI/UX 가이드다.
+> 본 문서는 토스 디자인 시스템(`docs/toss.md`)의 절제된 정보 위계·공격적 라운드·해요체 UX·모바일 퍼스트 인터랙션 문법을 기반으로, **밥잘알(직장인 점심 맛집 탐색 웹서비스)**의 브랜드 컬러(`#F5A623`, `#E67E22`, `#FFF7ED`), 전용 웹폰트(`SchoolSafeMicrocosm`), Google Material Symbols Rounded 아이콘, 도메인 규칙(`docs/밥잘알_AI공동개발_통합설계계약서_v2.md`)을 결합한 UI/UX 가이드다.
 >
 > - **작업 규칙 및 변경 금지 규칙**: 루트 `skill.md`를 가장 먼저 따르며, 협업(브랜치·커밋·PR)은 `docs/CONTRIBUTING.md`를 따른다.
 > - **데이터·API·라우트 계약 충돌 시**: `docs/밥잘알_AI공동개발_통합설계계약서_v2.md`를 우선한다.
@@ -253,10 +255,66 @@ AI가 스타일을 작성할 때는 아래 `@font-face`와 `:root` CSS Custom Pr
 
 ```css
 /* ==========================================================================
-   1. Webfonts (Noonnu CDN — OFL 상업적 무료 사용 가능)
+   1. Webfonts
    ========================================================================== */
 
-/* 메인 로고 전용: 카페24 써라운드 (https://noonnu.cc/font_page/669) */
+/* 브랜드 · UI 기본 글꼴: 학교안심 소우주 */
+@font-face {
+  font-family: 'SchoolSafeMicrocosm';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611271113@hakgyoansimsowoojuttf-thin/hakgyoansimsowoojuttf-thin/HakgyoansimSowooju-Thin.woff2') format('woff2');
+  font-weight: 100;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'SchoolSafeMicrocosm';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611271113@hakgyoansimsowoojuttf-thin/hakgyoansimsowoojuttf-thin/HakgyoansimSowooju-ExtraLight.woff2') format('woff2');
+  font-weight: 200;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'SchoolSafeMicrocosm';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611271113@hakgyoansimsowoojuttf-thin/hakgyoansimsowoojuttf-thin/HakgyoansimSowooju-Light.woff2') format('woff2');
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'SchoolSafeMicrocosm';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611271113@hakgyoansimsowoojuttf-thin/hakgyoansimsowoojuttf-thin/HakgyoansimSowooju-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'SchoolSafeMicrocosm';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611271113@hakgyoansimsowoojuttf-thin/hakgyoansimsowoojuttf-thin/HakgyoansimSowooju-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'SchoolSafeMicrocosm';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611271113@hakgyoansimsowoojuttf-thin/hakgyoansimsowoojuttf-thin/HakgyoansimSowooju-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'SchoolSafeMicrocosm';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611271113@hakgyoansimsowoojuttf-thin/hakgyoansimsowoojuttf-thin/HakgyoansimSowooju-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'SchoolSafeMicrocosm';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611271113@hakgyoansimsowoojuttf-thin/hakgyoansimsowoojuttf-thin/HakgyoansimSowooju-ExtraBold.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'SchoolSafeMicrocosm';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611271113@hakgyoansimsowoojuttf-thin/hakgyoansimsowoojuttf-thin/HakgyoansimSowooju-Black.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+
+/* 구형 브라우저 대비 로고 폴백: 카페24 써라운드 */
 @font-face {
   font-family: 'Cafe24Surround';
   src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2105_2@1.0/Cafe24Ssurround.woff') format('woff');
@@ -265,7 +323,7 @@ AI가 스타일을 작성할 때는 아래 `@font-face`와 `:root` CSS Custom Pr
   font-display: swap;
 }
 
-/* 기본 UI/본문/제목 가변 폰트: 스위트 Variable (https://noonnu.cc/font_page/1150) */
+/* 구형 브라우저 대비 UI 폴백: 스위트 Variable */
 @font-face {
   font-family: 'SweetVariable';
   src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611030107@font-variable-1150/variable-1150/SUITE-Variable.woff2') format('woff2');
@@ -330,8 +388,8 @@ AI가 스타일을 작성할 때는 아래 `@font-face`와 `:root` CSS Custom Pr
    ========================================================================== */
 :root {
   /* Font Families */
-  --bj-font-logo: 'Cafe24Surround', 'SweetVariable', 'Sweet', sans-serif;
-  --bj-font-ui: 'SweetVariable', 'Sweet', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --bj-font-logo: 'SchoolSafeMicrocosm', 'Cafe24Surround', 'SweetVariable', 'Sweet', sans-serif;
+  --bj-font-ui: 'SchoolSafeMicrocosm', 'SweetVariable', 'Sweet', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
 
   /* Brand Palette */
   --bj-amber-500: #F5A623;
@@ -554,11 +612,8 @@ AI가 스타일을 작성할 때는 아래 `@font-face`와 `:root` CSS Custom Pr
 ## 4. Typography & Numeric Rules
 
 ### 4.1 폰트 역할 분리
-1. **메인 로고 전용 (`--bj-font-logo`: `Cafe24Surround`)**
-   - 상단 헤더 워드마크(`밥잘알`), 랜딩 히어로 브랜드 타이틀, 404/온보딩 브랜드 시그니처에만 사용한다.
-   - 본문, 버튼, 카드 제목, 필터 칩, 가격·거리 숫자에는 절대 사용하지 않는다.
-2. **UI·제목·본문 (`--bj-font-ui`: `SweetVariable`, `Sweet`)**
-   - 모든 헤딩, 카드 타이틀, 본문, 입력창, 버튼, 표, 배지에 사용한다.
+1. **브랜드 · UI 공통 (`--bj-font-logo`, `--bj-font-ui`: `SchoolSafeMicrocosm`)**
+   - 상단 워드마크를 포함한 모든 헤딩, 카드, 본문, 입력창, 버튼, 표, 배지에 적용한다.
    - 기본 본문은 `15px / 400 / line-height 1.50` (`body-2`)을 표준으로 한다.
 
 ### 4.2 숫자 및 단위 표기 (Tabular Figures)
@@ -625,7 +680,7 @@ AI가 스타일을 작성할 때는 아래 `@font-face`와 `:root` CSS Custom Pr
 - **`BottomCTA`**: 모바일 최하단 고정 `56px` 버튼(좌우 `16px` 패딩, 상단 `28px` `white → transparent` 보호 그라디언트, `env(safe-area-inset-bottom)` 대응). 버튼 라벨은 일어날 일을 직접 말한다(예: `1km 맛집 보기`, `2개 식당 비교하기`, `후기 등록하기`).
 
 ### 6.2 `Header` & `BottomNav` (파트 2 소유)
-- **`Header` (`TopBar`)**: 높이 `56px`, 배경 `--bj-white`, 하단 `1px solid var(--bj-border-default)`. 좌측에 `Cafe24Surround` 로고(`밥잘알`), 우측에 현재 설정된 회사 위치 칩 및 마이페이지 진입 버튼을 둔다. 검색창은 헤더 안에 넣지 않고, 랜딩 화면에서 헤더 바로 아래 히어로 영역에 Primary CTA와 함께 배치한다.
+- **`Header` (`TopBar`)**: 높이 `56px`, 배경 `--bj-white`, 하단 `1px solid var(--bj-border-default)`. 좌측에 `SchoolSafeMicrocosm` 로고(`밥잘알`), 우측에 현재 설정된 회사 위치 칩 및 마이페이지 진입 버튼을 둔다. 검색창은 헤더 안에 넣지 않고, 랜딩 화면에서 헤더 바로 아래 히어로 영역에 Primary CTA와 함께 배치한다.
 - **`BottomNav`**: 모바일(`≤ 767px`) 하단 고정, 높이 `60px` + safe-area, 4개 내외 핵심 탭(`지도`, `맛집`, `비교`, `마이`). 활성 탭은 `--bj-orange-600` 텍스트 + 채워진/강조 아이콘, 비활성은 `--bj-grey-500`.
 
 ### 6.3 `SearchBar` & `TextField`
@@ -712,7 +767,7 @@ AI가 스타일을 작성할 때는 아래 `@font-face`와 `:root` CSS Custom Pr
 
 **Do**
 - `src/styles/tokens.css`의 `--bj-*` 변수만 사용하고, Primary 버튼(`#F5A623`) 위 텍스트는 반드시 `#222222`를 쓴다.
-- 로고(`밥잘알`)에만 `Cafe24Surround`, 나머지 모든 UI 텍스트에는 `SweetVariable` / `Sweet`를 적용한다.
+- `SchoolSafeMicrocosm`을 로고(`밥잘알`)와 나머지 모든 UI 텍스트에 적용한다.
 - 가격(`9,000원`), 거리(`420m`), 점수(`82점`)에 `tabular-nums`를 적용한다.
 - 검색 → 필터 → 상세 → 뒤로 가기 시 URL 쿼리 파라미터로 조건을 유지한다.
 - `isDemo` 데이터, 모의 지도, 데모 로그인, 가상 사전예약, 미발송 알림 설정은 모두 시연용임을 명시한다.
@@ -732,7 +787,7 @@ AI가 스타일을 작성할 때는 아래 `@font-face`와 `:root` CSS Custom Pr
 
 | 경로 | 파트 | 핵심 UI 패턴 |
 |---|---|---|
-| `/` | 3 | 랜딩 A/B (`Cafe24Surround` 히어로 + 검색 진입 + 가상 사전예약 폼) |
+| `/` | 3 | 랜딩 A/B (`SchoolSafeMicrocosm` 히어로 + 검색 진입 + 가상 사전예약 폼) |
 | `/location`, `/map` | 4 | 회사 위치 선택, 1km 원 + `MapPin` (모의 지도 시 배지 명시) |
 | `/restaurants`, `/compare` | 5 | `FilterPanel` + `RestaurantCard` 목록 + 2~3개 `RestaurantCompare` |
 | `/restaurants/:id` | 6 | 식당 상세 + 메뉴 + 편의시설(`null`→미확인) + `RatingBadge` + 후기 + 찜 |
@@ -756,7 +811,7 @@ AI가 스타일을 작성할 때는 아래 `@font-face`와 `:root` CSS Custom Pr
 너는 Team 4 밥잘알 프로젝트의 [파트 번호] 담당 프론트엔드 개발자다.
 내 담당 화면: [경로 및 화면명]
 1) 작업 시작 전 현재 에이전트에 Figma MCP가 연결되어 있는지 확인하고, 미설치 시 Figma MCP를 다운로드·실행(또는 플러그인 설치 안내)한 뒤 UI/UX 작업을 진행해라. (단, 원본 Figma 파일은 절대 직접 수정하지 말고 반드시 본인 계정으로 복제/새 파일 복사 후 사본에서만 작업해라.)
-2) docs/frontend/design/ 문서(DESIGN.md, STYLE_GUIDE.md, UI_GUIDELINES.md, UX_PRINCIPLES.md, bapjallal.md)의 웹폰트(Cafe24Surround, SweetVariable), Google Material Symbols Rounded 아이콘, 브랜드 토큰(--bj-*, 라이트/다크 모드), 대비 규칙(#F5A623 위 #222222), 해요체 카피, 반응형(360/768/1280px)을 그대로 준수해라.
+2) docs/frontend/design/ 문서(DESIGN.md, STYLE_GUIDE.md, UI_GUIDELINES.md, UX_PRINCIPLES.md, bapjallal.md)의 웹폰트(SchoolSafeMicrocosm), Google Material Symbols Rounded 아이콘, 브랜드 토큰(--bj-*, 라이트/다크 모드), 대비 규칙(#F5A623 위 #222222), 해요체 카피, 반응형(360/768/1280px)을 그대로 준수해라.
 3) 통합설계계약서 v2.0의 JSON 키, API 경로, 라우트, UUID ID 타입을 임의 변경하지 마라.
 4) 공통 컴포넌트(Header, BottomNav, SearchBar 등)를 중복 구현하지 말고 src/components/common/을 재사용해라.
 5) 변경 파일 목록, 구현 코드, 테스트 체크리스트 순서로 답변해라.
@@ -771,7 +826,7 @@ AI가 스타일을 작성할 때는 아래 `@font-face`와 `:root` CSS Custom Pr
 ### 12.1 에이전트 사전 확인 절차
 1. 현재 세션에 Figma MCP 도구가 활성화되어 있는지 먼저 확인한다.
 2. Figma MCP가 설치·연결되어 있지 않다면, 아래 에이전트 환경별 방법에 따라 **Figma MCP를 즉시 설치·실행(또는 사용자에게 원클릭 플러그인 설치·인증 안내)**한다.
-3. 연결이 완료되면 Figma 캔버스·컴포넌트·변수(Variables)를 본 문서(`docs/bapjallal.md`)의 디자인 토큰(`--bj-*`), 폰트(`Cafe24Surround`, `SweetVariable`), 아이콘(`Material Symbols Rounded`), 대비 규칙(`#F5A623` 위 `#222222`), 해요체 카피와 일치시켜 작업한다.
+3. 연결이 완료되면 Figma 캔버스·컴포넌트·변수(Variables)를 본 문서(`docs/bapjallal.md`)의 디자인 토큰(`--bj-*`), 폰트(`SchoolSafeMicrocosm`), 아이콘(`Material Symbols Rounded`), 대비 규칙(`#F5A623` 위 `#222222`), 해요체 카피와 일치시켜 작업한다.
 
 ### 12.2 에이전트 환경별 Figma MCP 설치 및 실행 방법
 - **Antigravity**: Agent Marketplace에서 공식 **Figma 플러그인**(`antigravity-plugins-partners/plugin/figma`)을 설치하고 Figma 계정으로 로그인(OAuth)해 MCP 서버를 활성화한다.

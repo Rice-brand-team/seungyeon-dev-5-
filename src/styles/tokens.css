@@ -1,8 +1,80 @@
 /* ==========================================================================
-   1. Webfonts (Noonnu CDN — OFL 상업적 무료 사용 가능)
+   1. Webfonts
    ========================================================================== */
 
-/* 메인 로고 전용: 카페24 써라운드 (https://noonnu.cc/font_page/669) */
+@font-face {
+  font-family: 'SchoolSafeMicrocosm';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611271113@hakgyoansimsowoojuttf-thin/hakgyoansimsowoojuttf-thin/HakgyoansimSowooju-Thin.woff2') format('woff2');
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SchoolSafeMicrocosm';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611271113@hakgyoansimsowoojuttf-thin/hakgyoansimsowoojuttf-thin/HakgyoansimSowooju-ExtraLight.woff2') format('woff2');
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SchoolSafeMicrocosm';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611271113@hakgyoansimsowoojuttf-thin/hakgyoansimsowoojuttf-thin/HakgyoansimSowooju-Light.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SchoolSafeMicrocosm';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611271113@hakgyoansimsowoojuttf-thin/hakgyoansimsowoojuttf-thin/HakgyoansimSowooju-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SchoolSafeMicrocosm';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611271113@hakgyoansimsowoojuttf-thin/hakgyoansimsowoojuttf-thin/HakgyoansimSowooju-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SchoolSafeMicrocosm';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611271113@hakgyoansimsowoojuttf-thin/hakgyoansimsowoojuttf-thin/HakgyoansimSowooju-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SchoolSafeMicrocosm';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611271113@hakgyoansimsowoojuttf-thin/hakgyoansimsowoojuttf-thin/HakgyoansimSowooju-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SchoolSafeMicrocosm';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611271113@hakgyoansimsowoojuttf-thin/hakgyoansimsowoojuttf-thin/HakgyoansimSowooju-ExtraBold.woff2') format('woff2');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SchoolSafeMicrocosm';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611271113@hakgyoansimsowoojuttf-thin/hakgyoansimsowoojuttf-thin/HakgyoansimSowooju-Black.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 로고 글꼴 폴백: 카페24 써라운드 */
 @font-face {
   font-family: 'Cafe24Surround';
   src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2105_2@1.0/Cafe24Ssurround.woff') format('woff');
@@ -11,7 +83,7 @@
   font-display: swap;
 }
 
-/* 기본 UI/본문/제목 가변 폰트: 스위트 Variable (https://noonnu.cc/font_page/1150) */
+/* UI 글꼴 폴백: 스위트 Variable */
 @font-face {
   font-family: 'SweetVariable';
   src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2611030107@font-variable-1150/variable-1150/SUITE-Variable.woff2') format('woff2');
@@ -20,7 +92,7 @@
   font-display: swap;
 }
 
-/* 스위트 정적 폴백 (가변 폰트 미지원 환경 대비) */
+/* 스위트 정적 폴백 */
 @font-face {
   font-family: 'Sweet';
   src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-2@1.0/SUITE-Light.woff2') format('woff2');
@@ -84,8 +156,8 @@
   color-scheme: light;
 
   /* Font Families */
-  --bj-font-logo: 'Cafe24Surround', 'SweetVariable', 'Sweet', sans-serif;
-  --bj-font-ui: 'SweetVariable', 'Sweet', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --bj-font-logo: 'SchoolSafeMicrocosm', 'Cafe24Surround', 'SweetVariable', 'Sweet', sans-serif;
+  --bj-font-ui: 'SchoolSafeMicrocosm', 'SweetVariable', 'Sweet', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
 
   /* Brand Palette */
   --bj-amber-500: #F5A623;
