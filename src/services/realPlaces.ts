@@ -1,6 +1,6 @@
 /**
  * 실제 장소 · 식당 — 통로(src/services) 안에서만 쓴다.
- * 검색 데이터는 OpenStreetMap 공개 서비스를 사용한다. NAVER 키는 지도 표시 전용이다.
+ * 찾은 것은 브라우저에 기억해 두고, 공개 서버를 다시 부르는 일을 줄인다.
  */
 import type { Company, Id, RestaurantRecord } from '../types'
 import type { LatLng } from '../utils/distance'
@@ -19,12 +19,8 @@ const LEGACY_KAKAO_ID_PREFIX = '0ca00000-0000-4000-8000-'
 
 /** 실제 장소나 실제 식당의 ID인지 */
 export function isRealPlaceId(id: Id): boolean {
-  return id.startsWith(LEGACY_KAKAO_ID_PREFIX) || isOsmId(id)
+  return isOsmId(id)
 }
-
-// ---------------------------------------------------------------------------
-// 기억해 두기 — 새로고침이나 저장된 이전 식당 ID 조회에 대비해 브라우저에 남긴다
-// ---------------------------------------------------------------------------
 
 function remember<T extends { id: Id }>(
   key: typeof STORAGE_KEYS.PLACES | typeof STORAGE_KEYS.RESTAURANTS,
@@ -32,7 +28,10 @@ function remember<T extends { id: Id }>(
   limit: number,
 ): void {
   const ids = new Set(items.map((item) => item.id))
-  const saved = readStorage<T[]>(key, []).filter((item) => !ids.has(item.id))
+  // 예전에 저장된 카카오 자료(다른 모양의 ID)는 여기서 지워진다
+  const saved = readStorage<T[]>(key, []).filter(
+    (item) => isRealPlaceId(item.id) && !ids.has(item.id),
+  )
   writeStorage(key, [...items, ...saved].slice(0, limit))
 }
 
@@ -57,7 +56,7 @@ export async function findRealPlace(id: Id): Promise<Company | null> {
       (item) => item.id === id,
     ) ??
     searchedPlaces.get(id) ??
-    (isOsmId(id) ? await findOsmPlace(id) : null)
+    (await findOsmPlace(id))
   if (place) remember(STORAGE_KEYS.PLACES, [place], SAVED_PLACE_LIMIT)
   return place
 }
@@ -99,7 +98,7 @@ export async function findRealRestaurants(
       (record) => [record.id, record],
     ),
   )
-  const missing = realIds.filter((id) => isOsmId(id) && !known.has(id))
+  const missing = realIds.filter((id) => !known.has(id))
   if (missing.length > 0) {
     const found = await findOsmRestaurants(missing)
     for (const record of found) known.set(record.id, record)
