@@ -40,6 +40,7 @@
 
 .logoutButton {
   min-height: 44px;
+  margin-left: auto;
   padding: 0 var(--bj-space-3);
   border: 1px solid var(--bj-border-default);
   border-radius: var(--bj-radius-m);
@@ -354,7 +355,6 @@
 
   .logoutButton {
     min-height: 40px;
-    margin-left: auto;
     padding: 0 var(--bj-space-2);
     white-space: nowrap;
   }
