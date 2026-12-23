@@ -31,7 +31,7 @@ P0 검색·필터·목록·상세를 먼저 완성한다. P2 리뷰·알림은 �
 | P1 병행 | 지도 핀·2~3개 비교·랜딩 A/B·사전예약 데모·점심 적합도 | 가상 접수 명시 |
 | P2 통합 | 로그인 데모·리뷰 CRUD·찜·마이페이지·알림 설정 | 실제 푸시 발송은 별도 프로젝트 |
 | P2 병행 | 점심 미니게임: 룰렛·밸런스게임 (2026-12-23 추가) | 후기 기능과 별개로 진행 가능. 규칙은 PRD v1.1의 “점심 미니게임” |
-| P2 통합 | 후기 “도움돼요”·밥 한 공기 (2026-12-23 추가) | 7번 파트의 후기 작성이 끝난 뒤. 규칙은 PRD v1.1 |
+| P2 통합 | 후기 “도움돼요”·밥 한 공기 (2026-12-23 추가) | ~~7번 파트의 후기 작성이 끝난 뒤~~ → 예시 후기로 먼저 만듦 (2026-12-23, 이유: 후기 작성 없이도 동작함). 규칙은 PRD v1.1 |
 | P2 병행 | 커뮤니티: 핫 토픽·글, 시연용 (2026-12-23 추가) | 내 브라우저에만 저장됨을 명시. 댓글·신고·등급 제외. 규칙은 PRD v1.1 |
 | P2 통합 | 베스트 리뷰어·출석체크·활동 로그, 시연용 (2026-12-23 추가) | 익명 후기로 순위를 매기지 않음. 보상·포인트 없음. 규칙은 PRD v1.1 |
 | 제외 | ~~룰렛·밸런스게임~~ → P2 병행으로 옮김 (2026-12-23), AI 추천·결제·실제 예약 중개 | 이번 범위에 추가하지 않음 |
@@ -182,7 +182,7 @@ CommunityPost: id, title, content, isAnonymous, authorDisplayName(익명이면 �
 
 HotTopic: id, title, optionA, optionB, countA, countB, myChoice(A, B 또는 null), isDemo
 
-BestReviewer: rank, displayName, riceBowlScore, publicReviewCount, isDemo. 공개 후기 3개 이상인 사용자만 riceBowlScore 내림차순, 동점은 공개 후기가 받은 “도움돼요” 수 내림차순, 그다음 이름 오름차순. userId는 넣지 않는다.
+BestReviewer: rank, displayName, ~~riceBowlScore, publicReviewCount~~ → weeklyHelpfulCount, riceBowlScore, isDemo. ~~공개 후기 3개 이상인 사용자만 riceBowlScore 내림차순, 동점은 공개 후기가 받은 “도움돼요” 수 내림차순~~ → 공개 후기가 이번 주(한국 시각 월~일)에 받은 “도움돼요” 수(weeklyHelpfulCount) 내림차순, 0개는 제외, 동점은 riceBowlScore 내림차순 (2026-12-23), 그다음 이름 오름차순. userId는 넣지 않는다.
 
 Activity: type(review, favorite, communityPost), targetId(후기·식당·글 ID), restaurantId(글이면 null), title(식당 이름 또는 글 제목), createdAt. 저장하지 않고 후기·찜·글에서 모아 만든다. createdAt이 없는 예전 찜은 넣지 않는다.
 # 7. API JSON 계약 예시
@@ -331,7 +331,7 @@ TC-26 핫 토픽 투표 변경 → 한쪽 1 감소·다른 쪽 1 증가, 합계 
 
 TC-27 커뮤니티 → 시연용·브라우저 저장 안내 표시; 익명 글에 작성자 정보 없음
 
-TC-28 베스트 리뷰어 → 공개 후기 3개 이상만, 최대 3명, 점수순; 익명 후기만 쓴 사용자 제외; 0명이면 배너 숨김
+TC-28 베스트 리뷰어 → ~~공개 후기 3개 이상만, 최대 3명, 점수순~~ → 이번 주에 받은 “도움돼요” 순, 최대 3명, 0개는 제외; 월요일 0시(한국 시각)에 새로 셈 (2026-12-23); 익명 후기만 쓴 사용자 제외; 0명이면 배너 숨김
 
 TC-29 출석 PUT 반복 → 하루 1건; Asia/Seoul 날짜가 바뀌면 다시 가능
 
