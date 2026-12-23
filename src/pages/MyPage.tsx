@@ -156,6 +156,22 @@ export function MyPage() {
               </button>
             </section>
 
+            <Link className={styles.notificationCard} to={ROUTES.MY_NOTIFICATIONS}>
+              <span className={`material-symbols-rounded ${styles.notificationIcon}`} aria-hidden="true">
+                notifications
+              </span>
+              <span className={styles.notificationCopy}>
+                <strong>점심 알림 설정</strong>
+                <span>
+                  {notificationSetting?.enabled ? '매일' : '꺼짐'} ·{' '}
+                  {formatNotificationTime(notificationSetting?.localTime ?? '11:30')}
+                </span>
+              </span>
+              <span className={`material-symbols-rounded ${styles.notificationArrow}`} aria-hidden="true">
+                chevron_right
+              </span>
+            </Link>
+
             <div className={styles.tabs} role="tablist" aria-label="내 정보">
               <button
                 className={activeTab === 'favorites' ? styles.activeTab : ''}
@@ -245,22 +261,6 @@ export function MyPage() {
                 )}
               </section>
             )}
-
-            <Link className={styles.notificationCard} to={ROUTES.MY_NOTIFICATIONS}>
-              <span className={`material-symbols-rounded ${styles.notificationIcon}`} aria-hidden="true">
-                notifications
-              </span>
-              <span className={styles.notificationCopy}>
-                <strong>점심 알림 설정</strong>
-                <span>
-                  {notificationSetting?.enabled ? '매일' : '꺼짐'} ·{' '}
-                  {formatNotificationTime(notificationSetting?.localTime ?? '11:30')}
-                </span>
-              </span>
-              <span className={`material-symbols-rounded ${styles.notificationArrow}`} aria-hidden="true">
-                chevron_right
-              </span>
-            </Link>
           </>
         )}
       </div>
