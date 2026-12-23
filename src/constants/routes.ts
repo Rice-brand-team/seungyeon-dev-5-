@@ -20,6 +20,8 @@ export const ROUTES = {
   COMPARE: '/compare',
   /** 맛집 상세 (6번) */
   RESTAURANT_DETAIL: '/restaurants/:id',
+  /** 점심 미니게임 — 목록과 같은 조건 쿼리를 받는다 */
+  GAMES: '/games',
   /** 데모 로그인 (7번) */
   LOGIN: '/login',
   /** 후기 작성 (7번) — ?restaurantId= */

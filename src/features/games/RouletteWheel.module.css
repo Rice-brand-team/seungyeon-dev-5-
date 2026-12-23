@@ -1,0 +1,88 @@
+.frame {
+  position: relative;
+  width: min(320px, 100%);
+  margin: 0 auto;
+  padding-top: var(--bj-space-3);
+}
+
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  width: 28px;
+  height: 24px;
+  transform: translateX(-50%);
+  fill: var(--bj-fill-accent);
+  stroke: var(--bj-bg-canvas);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.wheel {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.disc {
+  transform-origin: 160px 160px;
+  transition-property: transform;
+  transition-timing-function: var(--bj-ease-out);
+}
+
+.base {
+  fill: var(--bj-amber-50);
+  stroke: var(--bj-amber-400);
+  stroke-width: 2;
+}
+
+.slice {
+  stroke: var(--bj-white);
+  stroke-width: 2;
+}
+
+.toneEven {
+  fill: var(--bj-amber-100);
+}
+
+.toneOdd {
+  fill: var(--bj-amber-200);
+}
+
+.toneLast {
+  fill: var(--bj-amber-50);
+}
+
+.winner {
+  fill: var(--bj-amber-500);
+}
+
+/* 칸 색은 어두운 화면에서도 밝으므로 글자는 항상 어둡게 둔다 */
+.number,
+.name {
+  fill: var(--bj-grey-900);
+  text-anchor: middle;
+}
+
+.number {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.name {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hub {
+  fill: var(--bj-white);
+  stroke: var(--bj-amber-400);
+  stroke-width: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disc {
+    transition: none;
+  }
+}

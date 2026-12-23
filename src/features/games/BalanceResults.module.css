@@ -1,0 +1,138 @@
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bj-space-3);
+  width: min(640px, 100%);
+  margin: 0 auto;
+}
+
+.title {
+  color: var(--bj-text-primary);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.title em {
+  color: var(--bj-text-accent);
+  font-style: normal;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.note {
+  color: var(--bj-text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bj-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--bj-space-3);
+  padding: var(--bj-space-4);
+  border: 1px solid var(--bj-border-default);
+  border-radius: var(--bj-radius-xl);
+  background-color: var(--bj-bg-layered);
+}
+
+.item:first-child {
+  border-color: var(--bj-border-brand);
+  background-color: var(--bj-bg-surface);
+}
+
+.info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--bj-space-1);
+  min-width: 0;
+}
+
+.name {
+  color: var(--bj-text-primary);
+  font-size: 17px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  color: var(--bj-text-secondary);
+  font-size: 14px;
+}
+
+.matched {
+  color: var(--bj-text-accent);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.detail,
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--bj-radius-l);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--bj-dur-base) var(--bj-ease);
+}
+
+.detail,
+.secondary {
+  border: 1px solid var(--bj-border-default);
+  background-color: var(--bj-bg-layered);
+  color: var(--bj-text-primary);
+}
+
+.detail {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 var(--bj-space-3);
+  font-size: 14px;
+}
+
+.detail:hover,
+.secondary:hover {
+  background-color: var(--bj-bg-subtle);
+}
+
+.actions {
+  display: flex;
+  gap: var(--bj-space-2);
+  margin-top: var(--bj-space-1);
+}
+
+.primary,
+.secondary {
+  min-height: 48px;
+  padding: 0 var(--bj-space-4);
+  font-size: 15px;
+}
+
+.primary {
+  flex: 1;
+  background-color: var(--bj-fill-primary);
+  color: var(--bj-text-on-primary);
+}
+
+.primary:hover {
+  background-color: var(--bj-fill-primary-hover);
+}
