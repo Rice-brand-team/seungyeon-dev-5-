@@ -7,7 +7,6 @@ import {
   withCompany,
 } from '../features/location/companyQuery'
 import { DemoBanner } from '../features/map/DemoBanner'
-import { NaverMap } from '../features/map/NaverMap'
 import {
   formatCategory,
   formatDistance,

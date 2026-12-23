@@ -15,7 +15,6 @@ import { STORAGE_KEYS, readStorage, writeStorage } from './storage'
 
 const SAVED_PLACE_LIMIT = 20
 const SAVED_RESTAURANT_LIMIT = 1500
-const LEGACY_KAKAO_ID_PREFIX = '0ca00000-0000-4000-8000-'
 
 /** 실제 장소나 실제 식당의 ID인지 */
 export function isRealPlaceId(id: Id): boolean {
