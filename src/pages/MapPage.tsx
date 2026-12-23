@@ -7,17 +7,17 @@ import {
   withCompany,
 } from '../features/location/companyQuery'
 import { DemoBanner } from '../features/map/DemoBanner'
+import { NaverMap } from '../features/map/NaverMap'
 import {
   formatCategory,
   formatDistance,
   formatPrice,
 } from '../features/map/format'
-import { KakaoMap } from '../features/map/KakaoMap'
 import { MockMap } from '../features/map/MockMap'
 import { RestaurantSummary } from '../features/map/RestaurantSummary'
 import { StateMessage } from '../features/map/StateMessage'
 import { StreetMap } from '../features/map/StreetMap'
-import { useKakaoMaps } from '../features/map/useKakaoMaps'
+import { useNaverMaps } from '../features/map/useNaverMaps'
 import { companyService, isApiError, restaurantService } from '../services'
 import type { Company, Id, RestaurantCard } from '../types'
 import styles from './MapPage.module.css'
@@ -53,7 +53,7 @@ type LoadState =
 
 /**
  * 1km 지도 (4번 파트) — 주소의 ?companyId= 회사를 가운데 두고 1km 안 식당을 핀으로 보여 준다.
- * 카카오맵 → (쓸 수 없으면) 오픈스트리트맵 → (그것도 안 되면) 모의 지도 순서로 보여 준다.
+ * NAVER 지도 → (쓸 수 없으면) 오픈스트리트맵 → (그것도 안 되면) 모의 지도 순서로 보여 준다.
  */
 export function MapPage() {
   const [searchParams] = useSearchParams()
@@ -96,7 +96,7 @@ function MapContent({
   const [searchParams, setSearchParams] = useSearchParams()
   const [state, setState] = useState<LoadState>({ status: 'loading' })
   const [retryCount, setRetryCount] = useState(0)
-  const kakao = useKakaoMaps()
+  const naver = useNaverMaps()
   const [showsAll, setShowsAll] = useState(false)
 
   useEffect(() => {
@@ -148,7 +148,7 @@ function MapContent({
     )
   }
 
-  if (state.status === 'loading' || kakao.status === 'loading') {
+  if (state.status === 'loading' || naver.status === 'loading') {
     return (
       <StateMessage
         title="주변 식당을 불러오는 중이에요"
@@ -218,9 +218,9 @@ function MapContent({
         </header>
 
         <div className={styles.map}>
-          {kakao.status === 'ready' ? (
-            <KakaoMap
-              maps={kakao.maps}
+          {naver.status === 'ready' ? (
+            <NaverMap
+              maps={naver.maps}
               company={company}
               restaurants={restaurants}
               selectedId={selected?.id ?? null}
@@ -243,6 +243,8 @@ function MapContent({
             />
           )}
           <p className={styles.mapNote}>
+            {!isMockMap && naver.status === 'unavailable' &&
+              'NAVER 지도를 연결하지 못해 오픈스트리트맵 지도를 표시하고 있어요. '}
             {isMockMap &&
               '지도를 불러오지 못해 회사에서의 거리와 방향만 그림으로 보여 드려요. 위쪽이 북쪽이에요. '}
             {company.isDemo

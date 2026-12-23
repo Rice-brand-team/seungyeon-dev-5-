@@ -1,15 +1,9 @@
 /**
  * 실제 장소 · 식당 — 통로(src/services) 안에서만 쓴다.
- * 카카오를 먼저 쓰고, 키가 없거나 실패하면 오픈스트리트맵으로 찾는다.
+ * 검색 데이터는 OpenStreetMap 공개 서비스를 사용한다. NAVER 키는 지도 표시 전용이다.
  */
 import type { Company, Id, RestaurantRecord } from '../types'
 import type { LatLng } from '../utils/distance'
-import { loadKakaoMaps } from '../utils/kakaoSdk'
-import {
-  getKakaoNearbyRestaurants,
-  isKakaoId,
-  searchKakaoPlaces,
-} from './kakaoPlaces'
 import {
   findOsmPlace,
   findOsmRestaurants,
@@ -21,14 +15,15 @@ import { STORAGE_KEYS, readStorage, writeStorage } from './storage'
 
 const SAVED_PLACE_LIMIT = 20
 const SAVED_RESTAURANT_LIMIT = 1500
+const LEGACY_KAKAO_ID_PREFIX = '0ca00000-0000-4000-8000-'
 
 /** 실제 장소나 실제 식당의 ID인지 */
 export function isRealPlaceId(id: Id): boolean {
-  return isKakaoId(id) || isOsmId(id)
+  return id.startsWith(LEGACY_KAKAO_ID_PREFIX) || isOsmId(id)
 }
 
 // ---------------------------------------------------------------------------
-// 기억해 두기 — 카카오는 ID로 다시 찾는 기능이 없어서, 새로고침에 대비해 브라우저에 남긴다
+// 기억해 두기 — 새로고침이나 저장된 이전 식당 ID 조회에 대비해 브라우저에 남긴다
 // ---------------------------------------------------------------------------
 
 function remember<T extends { id: Id }>(
@@ -50,12 +45,7 @@ const searchedPlaces = new Map<Id, Company>()
 
 /** 전국에서 장소 이름으로 찾기 */
 export async function searchRealPlaces(keyword: string): Promise<Company[]> {
-  const maps = await loadKakaoMaps()
-  const places = maps
-    ? await searchKakaoPlaces(maps, keyword).catch(() =>
-        searchOsmPlaces(keyword),
-      )
-    : await searchOsmPlaces(keyword)
+  const places = await searchOsmPlaces(keyword)
   for (const place of places) searchedPlaces.set(place.id, place)
   return places
 }
@@ -79,12 +69,7 @@ export async function findRealPlace(id: Id): Promise<Company | null> {
 const nearbyCache = new Map<string, Promise<RestaurantRecord[]>>()
 
 async function loadNearby(center: LatLng): Promise<RestaurantRecord[]> {
-  const maps = await loadKakaoMaps()
-  const records = maps
-    ? await getKakaoNearbyRestaurants(maps, center).catch(() =>
-        getOsmNearbyRestaurants(center),
-      )
-    : await getOsmNearbyRestaurants(center)
+  const records = await getOsmNearbyRestaurants(center)
   remember(STORAGE_KEYS.RESTAURANTS, records, SAVED_RESTAURANT_LIMIT)
   return records
 }

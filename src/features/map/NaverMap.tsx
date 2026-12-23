@@ -2,14 +2,18 @@ import { useEffect, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import type { Company, Id, RestaurantCard } from '../../types'
 import { SEARCH_RADIUS_M } from '../../utils/distance'
-import type { KakaoCustomOverlay, KakaoMaps } from '../../utils/kakaoSdk'
+import {
+  hasNaverMapsAuthenticationFailed,
+  type NaverMarker,
+  type NaverMaps,
+} from '../../utils/naverSdk'
 import { isCompactMap } from './format'
 import { CompanyMarker, RestaurantPin } from './MapMarkers'
 import styles from './StreetMap.module.css'
 
-interface KakaoMapProps {
-  /** 준비가 끝난 카카오맵 SDK (useKakaoMaps) */
-  maps: KakaoMaps
+interface NaverMapProps {
+  /** SDK가 준비되면 useNaverMaps에서 가져온다 */
+  maps: NaverMaps
   company: Company
   restaurants: RestaurantCard[]
   selectedId: Id | null
@@ -19,31 +23,33 @@ interface KakaoMapProps {
 const Z_INDEX_PIN = 1
 const Z_INDEX_COMPANY = 2
 const Z_INDEX_SELECTED_PIN = 3
-/** 처음 지도를 만들 때의 확대 단계. 곧바로 1km 원이 다 보이게 맞춰진다. */
-const INITIAL_LEVEL = 5
+const INITIAL_ZOOM = 15
 
-/** tokens.css 의 색 값을 읽는다 (카카오맵은 CSS 변수를 직접 못 받는다) */
+function createMarkerElement(): HTMLDivElement {
+  const element = document.createElement('div')
+  element.className = styles.spot
+  return element
+}
+
 function readToken(name: string): string {
   return getComputedStyle(document.documentElement)
     .getPropertyValue(name)
     .trim()
 }
 
-/** 카카오맵 — 회사를 가운데 두고 1km 원과 식당 핀을 올린다. */
-export function KakaoMap({
+/** NAVER 지도를 사용해 회사 위치, 1km 범위, 식당 핀을 표시한다. */
+export function NaverMap({
   maps,
   company,
   restaurants,
   selectedId,
   onSelect,
-}: KakaoMapProps) {
+}: NaverMapProps) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const overlaysRef = useRef(new Map<Id, KakaoCustomOverlay>())
-
-  // 지도 위에 얹을 빈 상자들. 내용은 아래에서 React가 채운다.
-  const companyElement = useMemo(() => document.createElement('div'), [])
+  const markersRef = useRef(new Map<Id, NaverMarker>())
+  const companyElement = useMemo(() => createMarkerElement(), [])
   const pinElements = useMemo(
-    () => new Map(restaurants.map(({ id }) => [id, document.createElement('div')])),
+    () => new Map(restaurants.map(({ id }) => [id, createMarkerElement()])),
     [restaurants],
   )
 
@@ -54,12 +60,11 @@ export function KakaoMap({
     const center = new maps.LatLng(company.lat, company.lng)
     const map = new maps.Map(container, {
       center,
-      level: INITIAL_LEVEL,
-      // 페이지를 내리다가 지도가 확대되지 않게, 확대는 버튼으로 한다
-      scrollwheel: false,
+      zoom: INITIAL_ZOOM,
+      scrollWheel: false,
+      zoomControl: true,
+      zoomControlOptions: { position: maps.Position.TOP_RIGHT },
     })
-    map.addControl(new maps.ZoomControl(), maps.ControlPosition.RIGHT)
-
     const blue = readToken('--bj-blue-500')
     const circle = new maps.Circle({
       center,
@@ -69,48 +74,60 @@ export function KakaoMap({
       strokeOpacity: 1,
       fillColor: blue,
       fillOpacity: 0.08,
+      clickable: false,
     })
     circle.setMap(map)
-    map.setBounds(circle.getBounds())
+    map.fitBounds(circle.getBounds())
 
-    new maps.CustomOverlay({
+    const companyMarker = new maps.Marker({
       position: center,
-      content: companyElement,
+      map,
+      title: company.name,
+      icon: { content: companyElement, anchor: new maps.Point(0, 0) },
+      clickable: false,
       zIndex: Z_INDEX_COMPANY,
-    }).setMap(map)
+    })
 
-    const overlays = overlaysRef.current
+    const markers = markersRef.current
     for (const restaurant of restaurants) {
       const element = pinElements.get(restaurant.id)
       if (!element) continue
-      const overlay = new maps.CustomOverlay({
-        position: new maps.LatLng(restaurant.lat, restaurant.lng),
-        content: element,
-        zIndex: Z_INDEX_PIN,
-        clickable: true,
-      })
-      overlay.setMap(map)
-      overlays.set(restaurant.id, overlay)
+      markers.set(
+        restaurant.id,
+        new maps.Marker({
+          position: new maps.LatLng(restaurant.lat, restaurant.lng),
+          map,
+          title: restaurant.name,
+          icon: { content: element, anchor: new maps.Point(0, 0) },
+          clickable: false,
+          zIndex: Z_INDEX_PIN,
+        }),
+      )
     }
 
-    // 화면 크기가 바뀌면 1km 원이 다 보이게 다시 맞춘다
     const resizeObserver = new ResizeObserver(() => {
-      map.relayout()
-      map.setBounds(circle.getBounds())
+      map.autoResize()
+      map.fitBounds(circle.getBounds())
     })
     resizeObserver.observe(container)
 
     return () => {
       resizeObserver.disconnect()
-      overlays.clear()
-      container.replaceChildren()
+      if (hasNaverMapsAuthenticationFailed()) {
+        markers.clear()
+        return
+      }
+      companyMarker.setMap(null)
+      circle.setMap(null)
+      for (const marker of markers.values()) marker.setMap(null)
+      markers.clear()
+      map.destroy()
     }
   }, [maps, company, restaurants, companyElement, pinElements])
 
-  // 고른 핀을 다른 핀 위로 올린다
   useEffect(() => {
-    for (const [restaurantId, overlay] of overlaysRef.current) {
-      overlay.setZIndex(
+    for (const [restaurantId, marker] of markersRef.current) {
+      marker.setZIndex(
         restaurantId === selectedId ? Z_INDEX_SELECTED_PIN : Z_INDEX_PIN,
       )
     }

@@ -73,7 +73,7 @@ export interface RestaurantRecord {
   kidsPolicy: Policy | null
   petPolicy: Policy | null
   smokingArea: boolean | null
-  /** 카카오맵 상세 페이지 주소 (메뉴 · 가격 확인용). 예시 데이터에는 없다. */
+  /** 이전 지도 데이터의 외부 상세 페이지 주소 (메뉴 · 가격 확인용). 예시 데이터에는 없다. */
   placeUrl?: string | null
   /** 예시 데이터는 true, 실제 식당은 false */
   isDemo: boolean
@@ -154,7 +154,7 @@ export interface RestaurantCard {
   /** 점심 적합도 0~100. 평가가 3건 미만이면 null ("평가 부족"). */
   score: number | null
   reviewCount: number
-  /** 카카오맵 상세 페이지 주소. 없으면 null. */
+  /** 이전 지도 데이터의 외부 상세 페이지 주소. 없으면 null. */
   placeUrl: string | null
   isDemo: boolean
 }

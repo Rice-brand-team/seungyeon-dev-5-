@@ -96,3 +96,8 @@
   - 식당 카드에 대표 메뉴 이름(`representativeMenuName`), 통로에 `restaurantService.getByIds`가 생겼습니다.
 - **바뀐 동작**: 검색어가 식당 이름 · 지역뿐 아니라 음식 종류 · 대표 메뉴 이름에서도 찾습니다.
 - **화면 아래나 위에 고정하는 요소를 만들 때**: 헤더와 탭에 가려지지 않게 `var(--layout-header-height)`, `var(--layout-tab-height)`를 씁니다.
+
+### 10. NAVER 지도 Client ID 적용
+- 지도 렌더링은 `VITE_NAVER_MAP_KEY_ID`를 사용하고, 키가 없거나 SDK 로드에 실패하면 OpenStreetMap 지도로 전환합니다. 두 지도 모두 사용할 수 없을 때는 모의 지도를 보여 줍니다.
+- 장소와 주변 식당 검색은 새 키에 포함되지 않는 기능이므로 OpenStreetMap 자료를 사용합니다.
+- 로컬 키는 `.env.local`에 두고 커밋하지 않습니다. 네이버 클라우드 플랫폼에서 `Dynamic Map`과 개발/배포 URL 허용 목록을 확인합니다.
