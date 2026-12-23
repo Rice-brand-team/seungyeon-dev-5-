@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { LABELS } from '../constants/labels'
 import { ROUTES, toRestaurantDetail } from '../constants/routes'
 import { restaurantService, reviewService, userService } from '../services'
-import type { RestaurantCard, Review, User } from '../types'
+import type { NotificationSetting, RestaurantCard, Review, User } from '../types'
 import { formatCategory } from '../features/map/format'
 import { formatDistanceM } from '../utils/distance'
 import { formatPriceKRW } from '../utils/filters'
@@ -20,11 +20,21 @@ function formatReviewDate(date: string): string {
   })
 }
 
+function formatNotificationTime(time: string): string {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time)
+  if (!match) return time
+
+  const hour = Number(match[1])
+  return `${hour < 12 ? '오전' : '오후'} ${hour % 12 || 12}:${match[2]}`
+}
+
 export function MyPage() {
   const navigate = useNavigate()
   const [user, setUser] = useState<User | null>(null)
   const [favorites, setFavorites] = useState<RestaurantCard[]>([])
   const [reviews, setReviews] = useState<ReviewWithRestaurant[]>([])
+  const [notificationSetting, setNotificationSetting] =
+    useState<NotificationSetting | null>(null)
   const [activeTab, setActiveTab] = useState<ActiveTab>('favorites')
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
@@ -47,9 +57,14 @@ export function MyPage() {
           return
         }
 
-        const [{ data: favoriteCards }, reviewResponse] = await Promise.all([
+        const [
+          { data: favoriteCards },
+          reviewResponse,
+          { data: savedNotificationSetting },
+        ] = await Promise.all([
           userService.getFavorites(),
           reviewService.listMine({ limit: 100 }),
+          userService.getNotificationSetting(),
         ])
         const reviewRecords = reviewResponse.data
         const { data: reviewRestaurants } = await restaurantService.getByIds(
@@ -64,6 +79,7 @@ export function MyPage() {
             ...review,
             restaurantName: restaurantNames.get(review.restaurantId) ?? LABELS.UNKNOWN,
           })))
+          setNotificationSetting(savedNotificationSetting)
         }
       } catch (loadError) {
         console.error('마이페이지 정보를 불러오지 못했어요.', loadError)
@@ -108,17 +124,6 @@ export function MyPage() {
             <h1 className={styles.title}>마이페이지</h1>
             <p className={styles.subtitle}>찜한 식당과 내가 쓴 후기를 모아봤어요.</p>
           </div>
-          {user && (
-            <div className={styles.headerActions}>
-              <Link className={styles.notificationLink} to={ROUTES.MY_NOTIFICATIONS}>
-                <span className="material-symbols-rounded" aria-hidden="true">notifications</span>
-                점심 알림
-              </Link>
-              <button className={styles.logoutButton} type="button" onClick={() => void handleLogout()}>
-                로그아웃
-              </button>
-            </div>
-          )}
         </header>
 
         {isLoading && <p className={styles.notice}>내 정보를 불러오는 중이에요.</p>}
@@ -142,10 +147,13 @@ export function MyPage() {
           <>
             <section className={styles.profileCard} aria-label="로그인한 계정">
               <div className={styles.avatar} aria-hidden="true">{user.displayName.slice(-1)}</div>
-              <div>
+              <div className={styles.profileInfo}>
                 <strong>{user.displayName}님</strong>
                 <p>{LABELS.DEMO_LOGIN}</p>
               </div>
+              <button className={styles.logoutButton} type="button" onClick={() => void handleLogout()}>
+                로그아웃
+              </button>
             </section>
 
             <div className={styles.tabs} role="tablist" aria-label="내 정보">
@@ -237,6 +245,22 @@ export function MyPage() {
                 )}
               </section>
             )}
+
+            <Link className={styles.notificationCard} to={ROUTES.MY_NOTIFICATIONS}>
+              <span className={`material-symbols-rounded ${styles.notificationIcon}`} aria-hidden="true">
+                notifications
+              </span>
+              <span className={styles.notificationCopy}>
+                <strong>점심 알림 설정</strong>
+                <span>
+                  {notificationSetting?.enabled ? '매일' : '꺼짐'} ·{' '}
+                  {formatNotificationTime(notificationSetting?.localTime ?? '11:30')}
+                </span>
+              </span>
+              <span className={`material-symbols-rounded ${styles.notificationArrow}`} aria-hidden="true">
+                chevron_right
+              </span>
+            </Link>
           </>
         )}
       </div>

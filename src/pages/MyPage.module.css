@@ -38,13 +38,6 @@
   font-size: 14px;
 }
 
-.headerActions {
-  display: flex;
-  align-items: center;
-  gap: var(--bj-space-2);
-}
-
-.notificationLink,
 .logoutButton {
   min-height: 44px;
   padding: 0 var(--bj-space-3);
@@ -61,14 +54,8 @@
   cursor: pointer;
 }
 
-.notificationLink:hover,
 .logoutButton:hover {
   background: var(--bj-bg-subtle);
-}
-
-.notificationLink > span {
-  color: var(--bj-text-accent);
-  font-size: 19px;
 }
 
 .profileCard {
@@ -79,6 +66,10 @@
   align-items: center;
   gap: var(--bj-space-3);
   background: var(--bj-bg-layered);
+}
+
+.profileInfo {
+  min-width: 0;
 }
 
 .avatar {
@@ -200,6 +191,53 @@
   color: var(--bj-red-500);
 }
 
+.notificationCard {
+  min-height: 68px;
+  padding: var(--bj-space-3) var(--bj-space-4);
+  border: 1px solid var(--bj-amber-100);
+  border-radius: var(--bj-radius-l);
+  background: var(--bj-amber-50);
+  display: flex;
+  align-items: center;
+  gap: var(--bj-space-3);
+  color: var(--bj-text-primary);
+  transition:
+    background-color var(--bj-dur-base) var(--bj-ease),
+    border-color var(--bj-dur-base) var(--bj-ease);
+}
+
+.notificationCard:hover {
+  border-color: var(--bj-amber-400);
+  background: var(--bj-amber-100);
+}
+
+.notificationIcon {
+  color: var(--bj-text-accent);
+  font-size: 22px;
+}
+
+.notificationCopy {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.notificationCopy strong {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.notificationCopy > span {
+  color: var(--bj-text-secondary);
+  font-size: 12px;
+}
+
+.notificationArrow {
+  margin-left: auto;
+  color: var(--bj-text-accent);
+  font-size: 20px;
+}
+
 .reviewHeader {
   display: flex;
   align-items: baseline;
@@ -314,15 +352,15 @@
     align-items: flex-start;
   }
 
-  .headerActions {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .notificationLink,
   .logoutButton {
     min-height: 40px;
+    margin-left: auto;
+    padding: 0 var(--bj-space-2);
+    white-space: nowrap;
+  }
+
+  .profileCard {
+    gap: var(--bj-space-2);
   }
 
   .title {
