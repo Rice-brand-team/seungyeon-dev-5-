@@ -7,6 +7,7 @@ import {
   withCompany,
 } from '../features/location/companyQuery'
 import { DemoBanner } from '../features/map/DemoBanner'
+import { NaverMap } from '../features/map/NaverMap'
 import {
   formatCategory,
   formatDistance,
@@ -243,6 +244,8 @@ function MapContent({
             />
           )}
           <p className={styles.mapNote}>
+            {!isMockMap && naver.status === 'unavailable' &&
+              'NAVER 지도를 연결하지 못해 오픈스트리트맵 지도를 표시하고 있어요. '}
             {isMockMap &&
               '지도를 불러오지 못해 회사에서의 거리와 방향만 그림으로 보여 드려요. 위쪽이 북쪽이에요. '}
             {company.isDemo

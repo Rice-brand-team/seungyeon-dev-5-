@@ -37,8 +37,8 @@ source_of_truth: docs/frontend/design/bapjallal.md
 | 경로 | 파트 | 핵심 레이아웃 구성 |
 |---|---|---|
 | `/` · `/?variant=B` | 3 | **Landing A/B**: `Header` → 버전 선택 → 히어로 문구와 `SearchBar` → `1km 맛집 바로 보기` (`/location`) → 3가지 장점 → 이메일 사전예약 폼. A는 `점심`을 노란색으로 강조하고 크림색 좌우 분할, B는 어두운 중앙 정렬 히어로로 구성한다. |
-| `/location` | 4 | 위치 검색창(`TextField`) + 추천 회사/역 선택 카드 리스트(선택 시 `#FFF7ED` + 체크) + 하단 CTA |
-| `/map` | 4 | 상단 `DemoBanner`(`시연용 모의 지도예요`) + 1km 반경 원(`#2E7CF6` 8% 채움) + 회사 마커 + 가격 캡슐 `MapPin` + 하단 선택 식당 요약 시트 + `BottomNav` |
+| `/location` | 4 | OpenStreetMap 장소 검색창(`TextField`) + 추천 회사/역 선택 카드 리스트(선택 시 `#FFF7ED` + 체크) + 하단 CTA |
+| `/map` | 4 | NAVER 지도 SDK(`VITE_NAVER_MAP_KEY_ID`) 또는 OpenStreetMap/모의 지도 + 1km 반경 원(`#2E7CF6` 8% 채움) + 회사 마커 + 가격 캡슐 `MapPin` + 하단 선택 식당 요약 + `BottomNav` |
 | `/restaurants` | 5 | `SearchBar` + 필터 칩 행(음식 종류 OR · 조건 AND) + 총 개수/정렬(`거리순 ⌄`) + `RestaurantCard` 리스트 + 선택 시 하단 비교 플로팅 바(`#222222`) + `BottomNav` |
 | `/compare` | 5 | 2~3개 식당 고정 열 비교 테이블(대표 가격·거리·점심 적합도·혼밥·최대 좌석·룸/예약). 최저가·최단거리·최고점은 `#FFF7ED` + `#C9640E` 강조 |
 | `/restaurants/:id` | 6 | 뒤로 가기 `Header` + 식당명/`RatingBadge`/`DemoBadge` + 대표 메뉴 가격 리스트 + 1px 구분선 + 좌석·편의시설(`null`→`미확인`) + 후기 미리보기 + 하단 `후기 쓰기` CTA |
