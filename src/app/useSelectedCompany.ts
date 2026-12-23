@@ -11,6 +11,7 @@ const COMPANY_PATHS: string[] = [
   ROUTES.MAP,
   ROUTES.RESTAURANTS,
   ROUTES.COMPARE,
+  ROUTES.GAMES,
 ]
 
 /** 회사 기준으로 보여 주는 화면인지 (식당 상세 포함) */

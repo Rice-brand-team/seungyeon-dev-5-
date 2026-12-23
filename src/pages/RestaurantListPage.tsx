@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { SearchBar } from '../components/common/SearchBar'
 import {
   LABELS,
@@ -280,6 +280,19 @@ export function RestaurantListPage() {
               </span>
             )}
           </p>
+
+          {company && !error && total > 0 && (
+            <Link
+              className={styles.gameLink}
+              to={`${ROUTES.GAMES}?${serializeRestaurantQuery({
+                ...filters,
+                companyId: company.id,
+                page: 1,
+              })}`}
+            >
+              게임으로 정하기
+            </Link>
+          )}
 
           <div className={styles.sortWrapper} ref={sortMenuRef}>
             <button

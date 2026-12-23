@@ -7,6 +7,7 @@
 import { createBrowserRouter } from 'react-router'
 import { ROUTES } from '../constants/routes'
 import { ComparePage } from '../pages/ComparePage'
+import { GamesPage } from '../pages/GamesPage'
 import { LandingPage } from '../pages/LandingPage'
 import { LocationPage } from '../pages/LocationPage'
 import { LoginPage } from '../pages/LoginPage'
@@ -29,6 +30,7 @@ export const router = createBrowserRouter([
       { path: ROUTES.RESTAURANTS, element: <RestaurantListPage /> },
       { path: ROUTES.COMPARE, element: <ComparePage /> },
       { path: ROUTES.RESTAURANT_DETAIL, element: <RestaurantDetailPage /> },
+      { path: ROUTES.GAMES, element: <GamesPage /> },
       { path: ROUTES.LOGIN, element: <LoginPage /> },
       { path: ROUTES.REVIEW_NEW, element: <ReviewEditorPage mode="new" /> },
       { path: ROUTES.REVIEW_EDIT, element: <ReviewEditorPage mode="edit" /> },

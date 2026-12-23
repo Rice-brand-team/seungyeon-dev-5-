@@ -1,0 +1,128 @@
+.game {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bj-space-5);
+  width: min(640px, 100%);
+  margin: 0 auto;
+}
+
+.progress {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--bj-radius-full);
+  background-color: var(--bj-bg-subtle);
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--bj-fill-primary);
+  transition: width var(--bj-dur-slow) var(--bj-ease);
+}
+
+.prompt {
+  color: var(--bj-text-primary);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.prompt:focus {
+  outline: none;
+}
+
+.count {
+  display: block;
+  margin-bottom: var(--bj-space-1);
+  color: var(--bj-text-accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.options {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--bj-space-3);
+}
+
+.option {
+  min-height: 200px;
+  padding: var(--bj-space-5);
+  border: 2px solid var(--bj-border-brand);
+  border-radius: var(--bj-radius-2xl);
+  background-color: var(--bj-bg-surface);
+  color: var(--bj-text-primary);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.4;
+  word-break: keep-all;
+  cursor: pointer;
+  transition:
+    background-color var(--bj-dur-base) var(--bj-ease),
+    border-color var(--bj-dur-base) var(--bj-ease);
+}
+
+/* 터치 화면에서는 누른 자리에 hover가 남아 다음 답이 골라진 것처럼 보인다 */
+@media (hover: hover) {
+  .option:hover {
+    border-color: var(--bj-fill-primary);
+  }
+}
+
+.option:active,
+.selected {
+  border-color: var(--bj-fill-accent);
+}
+
+.versus {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--bj-radius-full);
+  background-color: var(--bj-grey-900);
+  color: var(--bj-white);
+  font-size: 14px;
+  font-weight: 800;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.back {
+  align-self: center;
+  min-height: 44px;
+  padding: 0 var(--bj-space-4);
+  border: 0;
+  border-radius: var(--bj-radius-m);
+  background-color: transparent;
+  color: var(--bj-text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.back:hover {
+  background-color: var(--bj-bg-subtle);
+}
+
+@media (max-width: 767px) {
+  .option {
+    min-height: 180px;
+    padding: var(--bj-space-4) var(--bj-space-5);
+    font-size: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress span,
+  .option {
+    transition: none;
+  }
+}

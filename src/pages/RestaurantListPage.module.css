@@ -44,6 +44,7 @@
 
 .toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--bj-space-3);
@@ -62,6 +63,21 @@
 
 .queryHint {
   color: var(--bj-text-tertiary);
+}
+
+.gameLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 var(--bj-space-3);
+  border: 1px solid var(--bj-border-brand);
+  border-radius: var(--bj-radius-m);
+  background-color: var(--bj-fill-brand-weak);
+  color: var(--bj-text-accent);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .sortWrapper {

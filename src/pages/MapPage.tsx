@@ -214,6 +214,12 @@ function MapContent({
             >
               목록으로 보기
             </Link>
+            <Link
+              className={styles.action}
+              to={withCompany(ROUTES.GAMES, company.id)}
+            >
+              게임으로 정하기
+            </Link>
           </nav>
         </header>
 
