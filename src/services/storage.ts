@@ -10,6 +10,7 @@ export const STORAGE_KEYS = {
   SESSION_USER_ID: 'sessionUserId',
   FAVORITES: 'favorites',
   REVIEW_CHANGES: 'reviewChanges',
+  HELPFULS: 'helpfuls',
   NOTIFICATION_SETTINGS: 'notificationSettings',
   PLACES: 'places',
   RESTAURANTS: 'restaurants',
@@ -52,7 +53,7 @@ export function removeStorage(key: StorageKey): void {
   }
 }
 
-/** 밥잘알이 브라우저에 저장한 것을 모두 지운다 (로그인 · 찜 · 후기 · 알림 설정 · 고른 장소). 시연 전 초기화용. */
+/** 밥잘알이 브라우저에 저장한 것을 모두 지운다 (로그인 · 찜 · 후기 · 도움돼요 · 알림 설정 · 고른 장소). 시연 전 초기화용. */
 export function resetDemoData(): void {
   for (const key of Object.values(STORAGE_KEYS)) removeStorage(key)
 }

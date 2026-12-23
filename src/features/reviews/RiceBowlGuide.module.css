@@ -1,0 +1,49 @@
+.guide {
+  color: var(--bj-text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.summary {
+  width: fit-content;
+  min-height: 44px;
+  padding-block: 11px;
+  color: var(--bj-text-accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.content {
+  display: grid;
+  gap: var(--bj-space-3);
+}
+
+.rules {
+  margin: 0;
+  padding-left: var(--bj-space-5);
+}
+
+.shapes {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: var(--bj-space-3) var(--bj-space-2);
+  list-style: none;
+}
+
+.shapes li {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.shapes strong {
+  margin-top: var(--bj-space-1);
+  color: var(--bj-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.demo {
+  font-size: 12px;
+}

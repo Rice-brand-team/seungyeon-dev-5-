@@ -115,6 +115,10 @@ export interface ReviewRecord {
   content: string
   isAnonymous: boolean
   isDemo: boolean
+  /** 예시 후기에만 있는 가상의 "도움돼요" 시작 개수 */
+  demoHelpfulCount?: number
+  /** 그중 이번 주에 받은 것으로 치는 가상의 개수. 날짜가 지나도 이번 주로 본다. */
+  demoWeeklyHelpfulCount?: number
   createdAt: IsoDateTime
   updatedAt: IsoDateTime
 }
@@ -177,6 +181,31 @@ export interface RestaurantDetail extends RestaurantCard {
 /** 화면에 보여 주는 후기. 익명이면 authorDisplayName이 "익명"이다. */
 export interface Review extends ReviewRecord {
   authorDisplayName: string
+  helpfulCount: number
+  /** 지금 로그인한 사용자가 "도움돼요"를 눌렀는지. 로그인하지 않았으면 false. */
+  isHelpfulByMe: boolean
+  /** 작성자의 밥 한 공기 점수 0~100. 익명 후기는 null. */
+  authorRiceBowlScore: number | null
+}
+
+/** 후기 활동을 나타내는 "밥 한 공기" 점수 */
+export interface RiceBowl {
+  /** 0~100 */
+  score: number
+  /** 0~40 */
+  reviewPoints: number
+  /** 0~60 */
+  helpfulPoints: number
+}
+
+export interface BestReviewer {
+  /** 1부터 */
+  rank: number
+  displayName: string
+  /** 이번 주(월~일)에 공개 후기가 받은 "도움돼요" 수 */
+  weeklyHelpfulCount: number
+  riceBowlScore: number
+  isDemo: boolean
 }
 
 /** 브라우저 점심 알림 설정과 마지막 발송일. */

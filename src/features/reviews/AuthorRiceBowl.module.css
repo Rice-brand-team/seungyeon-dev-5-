@@ -1,0 +1,18 @@
+.author {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bj-space-1);
+  color: var(--bj-text-accent);
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

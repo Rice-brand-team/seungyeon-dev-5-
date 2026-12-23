@@ -3,8 +3,9 @@ import { Link, useNavigate } from 'react-router'
 import { LABELS } from '../constants/labels'
 import { ROUTES, toRestaurantDetail } from '../constants/routes'
 import { restaurantService, reviewService, userService } from '../services'
-import type { NotificationSetting, RestaurantCard, Review, User } from '../types'
+import type { NotificationSetting, RestaurantCard, Review, RiceBowl, User } from '../types'
 import { formatCategory } from '../features/map/format'
+import { RiceBowlCard } from '../features/reviews/RiceBowlCard'
 import { formatDistanceM } from '../utils/distance'
 import { formatPriceKRW } from '../utils/filters'
 import styles from './MyPage.module.css'
@@ -35,6 +36,7 @@ export function MyPage() {
   const [reviews, setReviews] = useState<ReviewWithRestaurant[]>([])
   const [notificationSetting, setNotificationSetting] =
     useState<NotificationSetting | null>(null)
+  const [riceBowl, setRiceBowl] = useState<RiceBowl | null>(null)
   const [activeTab, setActiveTab] = useState<ActiveTab>('favorites')
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
@@ -61,10 +63,12 @@ export function MyPage() {
           { data: favoriteCards },
           reviewResponse,
           { data: savedNotificationSetting },
+          { data: myRiceBowl },
         ] = await Promise.all([
           userService.getFavorites(),
           reviewService.listMine({ limit: 100 }),
           userService.getNotificationSetting(),
+          userService.getRiceBowl(),
         ])
         const reviewRecords = reviewResponse.data
         const { data: reviewRestaurants } = await restaurantService.getByIds(
@@ -80,6 +84,7 @@ export function MyPage() {
             restaurantName: restaurantNames.get(review.restaurantId) ?? LABELS.UNKNOWN,
           })))
           setNotificationSetting(savedNotificationSetting)
+          setRiceBowl(myRiceBowl)
         }
       } catch (loadError) {
         console.error('마이페이지 정보를 불러오지 못했어요.', loadError)
@@ -155,6 +160,8 @@ export function MyPage() {
                 로그아웃
               </button>
             </section>
+
+            {riceBowl && <RiceBowlCard {...riceBowl} />}
 
             <Link className={styles.notificationCard} to={ROUTES.MY_NOTIFICATIONS}>
               <span className={`material-symbols-rounded ${styles.notificationIcon}`} aria-hidden="true">

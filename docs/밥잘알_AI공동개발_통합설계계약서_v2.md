@@ -7,7 +7,7 @@ cache_policy: static-prefix-first
 <!-- AI Prompt Cache Prefix: 이 블록과 아래 문서 원문은 정적 통합 설계 계약서입니다. 상단을 수정하지 말고 변동 작업 지시는 별도 프롬프트 뒤에 추가하세요. -->
 
 # 밥잘알 | AI 공동개발 통합 설계 계약서
-PRD + DB Schema + REST API Contract + UI/라우팅 + 협업 규칙 | Team 4 | ~~v2.0 제안안 | 2026.12.19~~ → v2.1 | 2026.12.23 (점심 미니게임, 후기 “도움돼요”, 밥 한 공기, 시연용 커뮤니티, 베스트 리뷰어, 출석체크, 활동 로그 추가)
+PRD + DB Schema + REST API Contract + UI/라우팅 + 협업 규칙 | Team 4 | ~~v2.0 제안안 | 2026.12.19~~ → v2.1 | 2026.12.23 (점심 미니게임, 후기 “도움돼요”, 밥 한 공기, 시연용 커뮤니티, 베스트 리뷰어, 출석체크, 활동 로그, 커뮤니티 등급 추가)
 
 사용 목적: 팀원들이 각자 AI 바이브 코딩을 하더라도 동일한 엔터티, API 경로, 응답 구조, 화면 연결 규칙으로 코드를 생성하도록 하는 단일 기준 문서(Single Source of Truth). 기존 기획·설계·프론트엔드 가이드의 충돌 시 본 문서 v2.1을 우선한다. 기술 선택은 팀 확정 전 제안이다.
 # 0. AI에게 가장 먼저 전달할 절대 규칙
@@ -31,8 +31,8 @@ P0 검색·필터·목록·상세를 먼저 완성한다. P2 리뷰·알림은 �
 | P1 병행 | 지도 핀·2~3개 비교·랜딩 A/B·사전예약 데모·점심 적합도 | 가상 접수 명시 |
 | P2 통합 | 로그인 데모·리뷰 CRUD·찜·마이페이지·알림 설정 | 실제 푸시 발송은 별도 프로젝트 |
 | P2 병행 | 점심 미니게임: 룰렛·밸런스게임 (2026-12-23 추가) | 후기 기능과 별개로 진행 가능. 규칙은 PRD v1.1의 “점심 미니게임” |
-| P2 통합 | 후기 “도움돼요”·밥 한 공기 (2026-12-23 추가) | 7번 파트의 후기 작성이 끝난 뒤. 규칙은 PRD v1.1 |
-| P2 병행 | 커뮤니티: 핫 토픽·글, 시연용 (2026-12-23 추가) | 내 브라우저에만 저장됨을 명시. 댓글·신고·등급 제외. 규칙은 PRD v1.1 |
+| P2 통합 | 후기 “도움돼요”·밥 한 공기 (2026-12-23 추가) | ~~7번 파트의 후기 작성이 끝난 뒤~~ → 예시 후기로 먼저 만듦 (2026-12-23, 이유: 후기 작성 없이도 동작함). 규칙은 PRD v1.1 |
+| P2 병행 | 커뮤니티: 핫 토픽·글·등급, 시연용 (2026-12-23 추가) | 내 브라우저에만 저장됨을 명시. ~~댓글·신고·등급 제외~~ → 댓글·신고 제외, 등급은 글 기능이 끝난 뒤 (2026-12-23, 이유: 팀 요청). 규칙은 PRD v1.1 |
 | P2 통합 | 베스트 리뷰어·출석체크·활동 로그, 시연용 (2026-12-23 추가) | 익명 후기로 순위를 매기지 않음. 보상·포인트 없음. 규칙은 PRD v1.1 |
 | 제외 | ~~룰렛·밸런스게임~~ → P2 병행으로 옮김 (2026-12-23), AI 추천·결제·실제 예약 중개 | 이번 범위에 추가하지 않음 |
 # 2. 확정 제안 기술 아키텍처
@@ -167,6 +167,7 @@ GET은 인증 없이 가능. POST/PUT/PATCH/DELETE의 사용자별 데이터는 
 | GET /community/posts (v2.1) | page?, limit? | data: CommunityPost[], meta / 공개; 최신순 |
 | POST /community/posts (v2.1) | title, content, isAnonymous | data: CommunityPost / P2 인증; 201 |
 | DELETE /community/posts/:id (v2.1) | path id | 204 / P2 본인 |
+| GET /me/community-grade (v2.1) | 없음 | data: {grade, publicPostCount} / P2 인증 |
 | GET /community/hot-topic (v2.1) | 없음 | data: HotTopic 또는 null / 공개 |
 | PUT /me/hot-topic-votes/:topicId (v2.1) | choice: A 또는 B | data: HotTopic / P2 인증; 멱등, 다시 보내면 선택 변경 |
 | GET /reviewers/best (v2.1) | 없음 | data: BestReviewer[] (0~3명) / 공개 |
@@ -178,11 +179,11 @@ v2.1 응답 모양
 
 Review에 추가: helpfulCount(정수), isHelpfulByMe(비로그인은 false), authorRiceBowlScore(0~100, 익명 후기는 null)
 
-CommunityPost: id, title, content, isAnonymous, authorDisplayName(익명이면 “익명”), isMine(비로그인은 false), isDemo, createdAt. 익명 글의 작성자를 알 수 없도록 userId는 응답에 넣지 않는다.
+CommunityPost: id, title, content, isAnonymous, authorDisplayName(익명이면 “익명”), isMine(비로그인은 false), authorGrade(newcomer, regular, leader; 익명 글은 null), isDemo, createdAt. 익명 글의 작성자를 알 수 없도록 userId는 응답에 넣지 않는다.
 
 HotTopic: id, title, optionA, optionB, countA, countB, myChoice(A, B 또는 null), isDemo
 
-BestReviewer: rank, displayName, riceBowlScore, publicReviewCount, isDemo. 공개 후기 3개 이상인 사용자만 riceBowlScore 내림차순, 동점은 공개 후기가 받은 “도움돼요” 수 내림차순, 그다음 이름 오름차순. userId는 넣지 않는다.
+BestReviewer: rank, displayName, ~~riceBowlScore, publicReviewCount~~ → weeklyHelpfulCount, riceBowlScore, isDemo. ~~공개 후기 3개 이상인 사용자만 riceBowlScore 내림차순, 동점은 공개 후기가 받은 “도움돼요” 수 내림차순~~ → 공개 후기가 이번 주(한국 시각 월~일)에 받은 “도움돼요” 수(weeklyHelpfulCount) 내림차순, 0개는 제외, 동점은 riceBowlScore 내림차순 (2026-12-23), 그다음 이름 오름차순. userId는 넣지 않는다.
 
 Activity: type(review, favorite, communityPost), targetId(후기·식당·글 ID), restaurantId(글이면 null), title(식당 이름 또는 글 제목), createdAt. 저장하지 않고 후기·찜·글에서 모아 만든다. createdAt이 없는 예전 찜은 넣지 않는다.
 # 7. API JSON 계약 예시
@@ -246,6 +247,8 @@ RestaurantDetail은 RestaurantCard 필드를 모두 포함하고 menus[], amenit
 
 카테고리 enum: korean, chinese, japanese, western, snack, other. kidsPolicy/petPolicy는 allowed, restricted, unknown 중 하나 또는 null(미확인).
 밥 한 공기(v2.1): min(40, 공개 후기 수 × 2) + min(60, 공개 후기가 받은 “도움돼요” 수 × 3). 0~100. 익명 후기와 그 후기가 받은 “도움돼요”는 넣지 않는다. 점심 적합도와 식당 정렬에는 쓰지 않는다.
+
+커뮤니티 등급(v2.1): 이름을 공개한 글 수로 정한다. 0~2개 newcomer(첫 숟가락), 3~9개 regular(점심 단골), 10개 이상 leader(밥상 반장). 저장하지 않고 글에서 계산한다. 익명 글은 세지 않는다. 밥 한 공기와 권한에는 영향을 주지 않는다.
 # 9. 프론트 라우트·컴포넌트·책임
 
 
@@ -331,13 +334,15 @@ TC-26 핫 토픽 투표 변경 → 한쪽 1 감소·다른 쪽 1 증가, 합계 
 
 TC-27 커뮤니티 → 시연용·브라우저 저장 안내 표시; 익명 글에 작성자 정보 없음
 
-TC-28 베스트 리뷰어 → 공개 후기 3개 이상만, 최대 3명, 점수순; 익명 후기만 쓴 사용자 제외; 0명이면 배너 숨김
+TC-28 베스트 리뷰어 → ~~공개 후기 3개 이상만, 최대 3명, 점수순~~ → 이번 주에 받은 “도움돼요” 순, 최대 3명, 0개는 제외; 월요일 0시(한국 시각)에 새로 셈 (2026-12-23); 익명 후기만 쓴 사용자 제외; 0명이면 배너 숨김
 
 TC-29 출석 PUT 반복 → 하루 1건; Asia/Seoul 날짜가 바뀌면 다시 가능
 
 TC-30 후기·찜·글 추가 → 활동 로그 맨 위 표시, 삭제·해제 시 사라짐; 다른 사용자의 기록은 보이지 않음
 
 TC-31 날짜 없이 저장된 예전 찜 → 찜 목록에 유지, 활동 로그에서 제외
+
+TC-32 커뮤니티 등급 → 공개 글 2개 newcomer, 3·9개 regular, 10개 leader; 익명 글은 미포함·authorGrade=null; 글 삭제 시 다시 계산
 # 12. AI 바이브 코딩 공통 프롬프트 (복사해서 사용)
 너는 Team 4 밥잘알 프로젝트의 [파트 번호] 담당 개발자다.
 

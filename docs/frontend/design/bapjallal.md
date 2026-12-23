@@ -794,7 +794,7 @@ AI가 스타일을 작성할 때는 아래 `@font-face`와 `:root` CSS Custom Pr
 | `/login`, `/reviews/new`, `/reviews/:id/edit` | 7 | `LoginGate`, 데모 로그인, `ReviewForm`, `RatingStars` |
 | `/my`, `/my/notifications` | 8 | 내 후기·찜 목록, 밥 한 공기, 출석 달력, 활동 로그, 점심 알림 설정(데모 명시) |
 | `/games` | 미정 | 점심 미니게임(룰렛·밸런스게임), 결과 식당 → 상세 |
-| `/community`, `/community/new` | 미정 | 핫 토픽 투표 + 글 목록, 글쓰기(시연용·브라우저 저장 안내) |
+| `/community`, `/community/new` | 미정 | 핫 토픽 투표 + 글 목록(작성자 등급), 글쓰기(시연용·브라우저 저장 안내) |
 | `*` | 1 | 404 안내 + 홈 복귀 CTA |
 
 ---
