@@ -25,7 +25,7 @@ cache_policy: static-prefix-first
 - 5인 팀(Team 4)이 8개 파트로 나눠 만든다. **AI는 지금 대화하는 팀원 한 명의 파트만 맡는다.**
 - 서버 없이 화면 + 예시 데이터(목 데이터)로 만든다.
 - 기본 흐름: 랜딩 → 회사 위치 선택 → 지도/목록 → 걸러 보기 · 정렬 → 식당 상세 → (선택) 후기 작성 · 찜 → 마이페이지
-- **범위 제외** (요청받아도 만들지 않고 담당자에게 알린다): 룰렛 · 밸런스게임 · AI 추천 · 결제 · 실제 예약 · 실제 알림 발송 · 실제 로그인
+- **범위 제외** (요청받아도 만들지 않고 담당자에게 알린다): AI 추천 · 결제 · 실제 예약 · 실제 알림 발송 · 실제 로그인
 
 **기술 스택**
 
@@ -51,6 +51,8 @@ cache_policy: static-prefix-first
 | 6 | 맛집 상세 | `/restaurants/:id` |
 | 7 | 로그인 · 리뷰 작성 | `/login`, `/reviews/new?restaurantId=`, `/reviews/:id/edit` |
 | 8 | 마이페이지 · 점심 알림 | `/my`, `/my/notifications` |
+| 담당 미정 | 점심 미니게임 (룰렛 · 밸런스게임) | `/games` |
+| 담당 미정 | 커뮤니티 (핫 토픽 · 글, 시연용) | `/community`, `/community/new` |
 
 진행 순서: 1 → 2 → (3 · 4 · 5 동시) → 6 → 7 → 8.
 
@@ -73,10 +75,10 @@ cache_policy: static-prefix-first
 
 | 우선 | 문서 | 내용 | 읽어야 할 때 |
 |---|---|---|---|
-| 1 | `docs/밥잘알_AI공동개발_통합설계계약서_v2.md` | 데이터 항목 이름 · 주소 · 걸러 보기/점수/정렬 규칙 · 테스트 12개(TC-01~12) | 데이터를 다루거나 화면을 연결할 때 항상 |
+| 1 | `docs/밥잘알_AI공동개발_통합설계계약서_v2.md` | 데이터 항목 이름 · 주소 · 걸러 보기/점수/정렬 규칙 · 테스트 31개(TC-01~31) | 데이터를 다루거나 화면을 연결할 때 항상 |
 | 2 | `docs/frontend/밥잘알_프론트엔드_개발가이드.md` | 폴더 구조 · 공통 부품 입력값 · 디자인 토큰 · QA 체크리스트 10개 | 화면과 부품을 만들 때 |
 | 3 | `docs/frontend/design/` (`DESIGN.md`, `STYLE_GUIDE.md`, `UI_GUIDELINES.md`, `UX_PRINCIPLES.md`, `bapjallal.md`, `toss.md`) | 디자인 철학 · 브랜드 컬러(라이트/다크) · 웹폰트 · CSS/스타일 컨벤션 · 레이아웃/반응형 · UX/마이크로카피 · Figma MCP 원본 보존 규칙 | 화면 모양·카피·스타일을 정할 때 |
-| 4 | `docs/밥잘알_서비스기획서_수정본.md` | 서비스 목표 · 범위 · 우선순위 | 범위가 헷갈릴 때 |
+| 4 | `docs/밥잘알_서비스기획서_수정본.md` | 서비스 목표 · 범위 · 우선순위 · 추가 기능(v1.1: 후기 "도움돼요", 밥 한 공기, 점심 미니게임, 커뮤니티, 베스트 리뷰어, 출석체크, 활동 로그의 상세 규칙) | 범위가 헷갈릴 때, 추가 기능을 만들 때 |
 | 5 | 파트 분담 | 누가 무엇을 맡는지, 파트별 확인 기준 | 시작할 때 |
 | — | `docs/CONTRIBUTING.md` | 브랜치 · 커밋 · PR 등 사람이 지킬 협업 규칙 | 커밋 · PR을 도울 때 |
 
@@ -151,7 +153,8 @@ cache_policy: static-prefix-first
 RestaurantCard  { id, name, category, region, distanceM, priceKRW, maxTableCapacity,
                   soloFriendly, hasRoom, groupReservation, score, reviewCount, isDemo }
 RestaurantDetail = RestaurantCard + { menus[], amenities, reviewsPreview[], updatedAt }
-Review          { id, restaurantId, userId, rating(1~5), content, isAnonymous, createdAt, updatedAt }
+Review          { id, restaurantId, userId, rating(1~5), content, isAnonymous, createdAt, updatedAt,
+                  helpfulCount, isHelpfulByMe, authorRiceBowlScore }
 ```
 
 값이 없을 수 있는 항목(`priceKRW`, `maxTableCapacity`, `soloFriendly`, `hasRoom`, `groupReservation`, `score`)은 `null`을 허용하는 타입으로 다룬다.
@@ -245,12 +248,14 @@ docs/                  문서
 |---|---|
 | 1 | TC-12 (없는 주소 → 404), TC-09 (색 토큰 적용) |
 | 2 | TC-09 (360 / 768 / 1280px 배치) |
-| 3 | TC-10 (가상 접수 표시) |
+| 3 | TC-10 (가상 접수 표시), TC-28 (베스트 리뷰어) |
 | 4 | TC-01 (1000m 포함 · 1001m 제외), TC-04 (핀과 카드가 같은 상세) |
 | 5 | TC-02 (한식 + 1만 원 이하 + 4인 → 모두 만족, 가격 없는 식당 제외), TC-03 (0건 안내 + 초기화), TC-05 (뒤로 와도 조건 유지), TC-06 (후기 2건 = 평가 부족 · 점수순 뒤로) |
-| 6 | TC-04, TC-12 (없는 식당 ID) |
+| 6 | TC-04, TC-12 (없는 식당 ID), TC-13 · 14 · 16 · 17 ("도움돼요", 익명 후기) |
 | 7 | TC-07 (비로그인 → 로그인 이동, 남의 후기 수정 · 삭제 불가) |
-| 8 | TC-08 (찜 중복 없음), TC-11 (알림 설정 저장 · 조회 일치, 발송한다고 표시하지 않음) |
+| 8 | TC-08 (찜 중복 없음), TC-11 (알림 설정 저장 · 조회 일치, 발송한다고 표시하지 않음), TC-15 (밥 한 공기 계산), TC-29~31 (출석체크, 활동 로그) |
+| 미니게임 (담당 미정) | TC-18~22 (후보 범위와 결과, 1곳 · 0곳 처리, 실제 장소 안내, 움직임 줄이기) |
+| 커뮤니티 (담당 미정) | TC-23~27 (로그인, 글쓰기, 본인 글 삭제, 투표, 시연용 안내) |
 | 전체 | TC-10 (모든 예시 데이터 화면에 "시연용 가상 데이터") |
 
 **자주 나는 실수**

@@ -662,7 +662,7 @@ AI가 스타일을 작성할 때는 아래 `@font-face`와 `:root` CSS Custom Pr
 
 ## 6. Core Components (TDS 문법 × 밥잘알 도메인 계약)
 
-> 아래 컴포넌트의 props·동작은 `밥잘알_프론트엔드_개발가이드.md` 및 `통합설계계약서 v2.0`과 일치한다. 공통 컴포넌트(`Header`, `BottomNav`, `SearchBar`, `Button`, `EmptyState`, `ErrorState`)는 각 페이지에서 복제하지 않고 `src/components/common/`에서 import한다.
+> 아래 컴포넌트의 props·동작은 `밥잘알_프론트엔드_개발가이드.md` 및 `통합설계계약서 v2.1`과 일치한다. 공통 컴포넌트(`Header`, `BottomNav`, `SearchBar`, `Button`, `EmptyState`, `ErrorState`)는 각 페이지에서 복제하지 않고 `src/components/common/`에서 import한다.
 
 ### 6.1 `Button` & `BottomCTA`
 | 사이즈 | 높이 | 라운드 | 폰트 |
@@ -681,7 +681,7 @@ AI가 스타일을 작성할 때는 아래 `@font-face`와 `:root` CSS Custom Pr
 
 ### 6.2 `Header` & `BottomNav` (파트 2 소유)
 - **`Header` (`TopBar`)**: 높이 `56px`, 배경 `--bj-white`, 하단 `1px solid var(--bj-border-default)`. 좌측에 `SchoolSafeMicrocosm` 로고(`밥잘알`), 우측에 현재 설정된 회사 위치 칩 및 마이페이지 진입 버튼을 둔다. 검색창은 헤더 안에 넣지 않고, 랜딩 화면에서 헤더 바로 아래 히어로 영역에 Primary CTA와 함께 배치한다.
-- **`BottomNav`**: 모바일(`≤ 767px`) 하단 고정, 높이 `60px` + safe-area, 4개 내외 핵심 탭(`지도`, `맛집`, `비교`, `마이`). 활성 탭은 `--bj-orange-600` 텍스트 + 채워진/강조 아이콘, 비활성은 `--bj-grey-500`.
+- **`BottomNav`**: 모바일(`≤ 767px`) 하단 고정, 높이 `60px` + safe-area, 4개 내외 핵심 탭(`지도`, `맛집`, `비교`, `커뮤니티`, `마이`). 활성 탭은 `--bj-orange-600` 텍스트 + 채워진/강조 아이콘, 비활성은 `--bj-grey-500`.
 
 ### 6.3 `SearchBar` & `TextField`
 - 높이 `48px`, 라운드 `--bj-radius-m` (`12px`), resting 배경 `--bj-grey-100`, 보더 `1px solid var(--bj-border-default)`.
@@ -776,8 +776,8 @@ AI가 스타일을 작성할 때는 아래 `@font-face`와 `:root` CSS Custom Pr
 **Don't**
 - `#F5A623` 배경 위에 흰색 텍스트를 올려 대비를 망가뜨리지 않는다.
 - 토스 금융 도메인(송금·계좌·토스 블루 `#3182F6` 메인 CTA·앱인토스 내비)을 그대로 가져오지 않는다.
-- MVP 제외 기능(룰렛, 밸런스게임, AI 추천, 결제, 실제 예약 중개)을 임의로 화면에 추가하지 않는다.
-- 2px 장식용 보더, 컬러 left-rail 카드, 과도한 그라디언트, 320ms 초과 애니메이션, skeleton shimmer를 사용하지 않는다.
+- MVP 제외 기능(AI 추천, 결제, 실제 예약 중개)을 임의로 화면에 추가하지 않는다.
+- 2px 장식용 보더, 컬러 left-rail 카드, 과도한 그라디언트, 320ms 초과 애니메이션(예외: `/games` 룰렛 회전은 최대 2초, 움직임 줄이기 설정이면 생략), skeleton shimmer를 사용하지 않는다.
 - 격식체(`~합니다`), 단정형(`~다`), 마케팅 과장(`최고의`, `혁신적인`), 인라인 이모지 남발을 카피에 쓰지 않는다.
 - 다른 파트가 소유한 공통 컴포넌트(`Header`, `BottomNav`, `SearchBar`)를 페이지 내부에 중복 구현하지 않는다.
 
@@ -787,12 +787,14 @@ AI가 스타일을 작성할 때는 아래 `@font-face`와 `:root` CSS Custom Pr
 
 | 경로 | 파트 | 핵심 UI 패턴 |
 |---|---|---|
-| `/` | 3 | 랜딩 A/B (`SchoolSafeMicrocosm` 히어로 + 검색 진입 + 가상 사전예약 폼) |
+| `/` | 3 | 랜딩 A/B (`SchoolSafeMicrocosm` 히어로 + 검색 진입 + 베스트 리뷰어 배너 + 가상 사전예약 폼) |
 | `/location`, `/map` | 4 | 회사 위치 선택, 1km 원 + `MapPin` (모의 지도 시 배지 명시) |
 | `/restaurants`, `/compare` | 5 | `FilterPanel` + `RestaurantCard` 목록 + 2~3개 `RestaurantCompare` |
 | `/restaurants/:id` | 6 | 식당 상세 + 메뉴 + 편의시설(`null`→미확인) + `RatingBadge` + 후기 + 찜 |
 | `/login`, `/reviews/new`, `/reviews/:id/edit` | 7 | `LoginGate`, 데모 로그인, `ReviewForm`, `RatingStars` |
-| `/my`, `/my/notifications` | 8 | 내 후기·찜 목록, 점심 알림 설정(데모 명시) |
+| `/my`, `/my/notifications` | 8 | 내 후기·찜 목록, 밥 한 공기, 출석 달력, 활동 로그, 점심 알림 설정(데모 명시) |
+| `/games` | 미정 | 점심 미니게임(룰렛·밸런스게임), 결과 식당 → 상세 |
+| `/community`, `/community/new` | 미정 | 핫 토픽 투표 + 글 목록, 글쓰기(시연용·브라우저 저장 안내) |
 | `*` | 1 | 404 안내 + 홈 복귀 CTA |
 
 ---
@@ -812,7 +814,7 @@ AI가 스타일을 작성할 때는 아래 `@font-face`와 `:root` CSS Custom Pr
 내 담당 화면: [경로 및 화면명]
 1) 작업 시작 전 현재 에이전트에 Figma MCP가 연결되어 있는지 확인하고, 미설치 시 Figma MCP를 다운로드·실행(또는 플러그인 설치 안내)한 뒤 UI/UX 작업을 진행해라. (단, 원본 Figma 파일은 절대 직접 수정하지 말고 반드시 본인 계정으로 복제/새 파일 복사 후 사본에서만 작업해라.)
 2) docs/frontend/design/ 문서(DESIGN.md, STYLE_GUIDE.md, UI_GUIDELINES.md, UX_PRINCIPLES.md, bapjallal.md)의 웹폰트(SchoolSafeMicrocosm), Google Material Symbols Rounded 아이콘, 브랜드 토큰(--bj-*, 라이트/다크 모드), 대비 규칙(#F5A623 위 #222222), 해요체 카피, 반응형(360/768/1280px)을 그대로 준수해라.
-3) 통합설계계약서 v2.0의 JSON 키, API 경로, 라우트, UUID ID 타입을 임의 변경하지 마라.
+3) 통합설계계약서 v2.1의 JSON 키, API 경로, 라우트, UUID ID 타입을 임의 변경하지 마라.
 4) 공통 컴포넌트(Header, BottomNav, SearchBar 등)를 중복 구현하지 말고 src/components/common/을 재사용해라.
 5) 변경 파일 목록, 구현 코드, 테스트 체크리스트 순서로 답변해라.
 ```
