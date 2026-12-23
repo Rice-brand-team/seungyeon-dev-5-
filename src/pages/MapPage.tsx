@@ -13,6 +13,7 @@ import {
   formatPrice,
 } from '../features/map/format'
 import { MockMap } from '../features/map/MockMap'
+import { NaverFailureNote } from '../features/map/NaverFailureNote'
 import { NaverMap } from '../features/map/NaverMap'
 import { RestaurantSummary } from '../features/map/RestaurantSummary'
 import { StateMessage } from '../features/map/StateMessage'
@@ -257,6 +258,9 @@ function MapContent({
               ? '식당은 시연용 가상 데이터라 지도에 보이는 실제 가게와 달라요.'
               : '식당 정보는 © OpenStreetMap 자료예요. 빠지거나 문을 닫은 식당이 있을 수 있어요.'}
           </p>
+          {naver.status === 'unavailable' && (
+            <NaverFailureNote failure={naver.failure} />
+          )}
         </div>
 
         <div className={styles.side}>
