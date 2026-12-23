@@ -3,6 +3,9 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import { CATEGORY_LABELS, LABELS, POLICY_LABELS } from '../constants/labels'
 import { ROUTES, toLogin, toReviewNew } from '../constants/routes'
 import { COMPANY_ID_PARAM, withCompany } from '../features/location/companyQuery'
+import { AuthorRiceBowl } from '../features/reviews/AuthorRiceBowl'
+import { HelpfulButton } from '../features/reviews/HelpfulButton'
+import { RiceBowlGuide } from '../features/reviews/RiceBowlGuide'
 import { isApiError, restaurantService, reviewService, userService } from '../services'
 import type { Id, RestaurantDetail, Review } from '../types'
 import styles from './RestaurantDetailPage.module.css'
@@ -141,6 +144,11 @@ function DetailContent({ id, companyId }: { id?: Id; companyId?: Id }) {
 }
 
 function ReviewList({ restaurantId }: { restaurantId: Id }) {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [myId, setMyId] = useState<Id | null>(null)
+  const [workingId, setWorkingId] = useState<Id | null>(null)
+  const [helpfulError, setHelpfulError] = useState('')
   const [reviews, setReviews] = useState<Review[]>([])
   const [page, setPage] = useState(1)
   const [total, setTotal] = useState(0)
@@ -156,11 +164,41 @@ function ReviewList({ restaurantId }: { restaurantId: Id }) {
     }).catch(() => { if (active) { setPending(false); setError(true) } })
     return () => { active = false }
   }, [restaurantId, page, retry])
+  useEffect(() => {
+    let active = true
+    userService.getMeOrNull().then(({ data }) => { if (active) setMyId(data?.id ?? null) })
+      .catch(() => { if (active) setMyId(null) })
+    return () => { active = false }
+  }, [])
+
+  async function toggleHelpful(review: Review) {
+    if (workingId) return
+    const goToLogin = () => navigate(toLogin(location.pathname + location.search))
+    if (!myId) { goToLogin(); return }
+    setWorkingId(review.id); setHelpfulError('')
+    try {
+      if (review.isHelpfulByMe) await reviewService.removeHelpful(review.id)
+      else await reviewService.addHelpful(review.id)
+      // 작성자 점수도 바뀌므로 보이는 후기를 함께 새로 읽는다
+      const pages = await Promise.all(Array.from({ length: page }, (_, index) =>
+        reviewService.listByRestaurant(restaurantId, { page: index + 1, limit: REVIEW_PAGE_SIZE })))
+      setReviews(pages.flatMap(({ data }) => data))
+    } catch (error: unknown) {
+      if (isApiError(error) && error.status === 401) goToLogin()
+      else setHelpfulError('“도움돼요”를 반영하지 못했어요. 다시 시도해 주세요.')
+    } finally { setWorkingId(null) }
+  }
+
   return <>
+    {reviews.length > 0 && <RiceBowlGuide />}
+    {helpfulError && <p className={styles.feedback} role="alert">{helpfulError}</p>}
     {reviews.length > 0 && <ul className={styles.reviewList}>{reviews.map(review => <li key={review.id}>
-      <div className={styles.reviewTop}><span className={styles.author}>{review.isAnonymous ? LABELS.ANONYMOUS : review.authorDisplayName} · {formatDate(review.createdAt)}</span><span className={styles.stars} aria-label={`5점 만점에 ${review.rating}점`}><span aria-hidden="true">{'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}</span> <span>{review.rating.toFixed(1)}</span></span></div>
+      <div className={styles.reviewTop}><span className={styles.author}>{review.isAnonymous ? LABELS.ANONYMOUS : review.authorDisplayName}{review.authorRiceBowlScore !== null && <AuthorRiceBowl score={review.authorRiceBowlScore} />}<span>· {formatDate(review.createdAt)}</span></span><span className={styles.stars} aria-label={`5점 만점에 ${review.rating}점`}><span aria-hidden="true">{'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}</span> <span>{review.rating.toFixed(1)}</span></span></div>
       <p className={styles.reviewText}>{review.content}</p>
-      {review.isDemo && <span className={styles.demoBadge}>{LABELS.DEMO_DATA}</span>}
+      <div className={styles.reviewBottom}>
+        {review.isDemo && <span className={styles.demoBadge}>{LABELS.DEMO_DATA}</span>}
+        <HelpfulButton count={review.helpfulCount} isPressed={review.isHelpfulByMe} isOwn={review.userId === myId} isWorking={workingId === review.id} onToggle={() => void toggleHelpful(review)} />
+      </div>
     </li>)}</ul>}
     {pending ? <p className={styles.meta} role="status">후기를 불러오는 중이에요.</p> : error ? <div role="alert" className={styles.reviewError}><p>후기를 불러오지 못했어요.</p><button className={styles.secondary} onClick={() => { setPending(true); setError(false); setRetry(value => value + 1) }} type="button">{LABELS.RETRY}</button></div> : reviews.length === 0 ? <p className={styles.meta}>아직 등록된 후기가 없어요.</p> : reviews.length < total && <button type="button" className={styles.secondary} onClick={() => { setPending(true); setPage(value => value + 1) }}>후기 더 보기 ({reviews.length}/{total})</button>}
   </>

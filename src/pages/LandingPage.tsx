@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { SearchBar } from '../components/common/SearchBar'
 import { LABELS } from '../constants/labels'
 import { ROUTES } from '../constants/routes'
+import { BestReviewers } from '../features/reviews/BestReviewers'
 import { preRegistrationService } from '../services'
 import type { LandingVariant } from '../types'
 import { serializeRestaurantQuery } from '../utils/filters'
@@ -157,6 +158,8 @@ export function LandingPage() {
           ))}
         </div>
       </section>
+
+      <BestReviewers />
 
       <section className={styles.preorder} id="preorder" aria-labelledby="preorder-title">
         <div className={styles.preorderCopy}>
