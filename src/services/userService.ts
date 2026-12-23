@@ -8,6 +8,7 @@
  *   DELETE /me/favorites/:restaurantId   → removeFavorite(restaurantId)  (여러 번 불러도 안전하다)
  *   GET    /me/notification-settings     → getNotificationSetting()
  *   PUT    /me/notification-settings     → updateNotificationSetting(input)
+ *   GET    /me/rice-bowl                 → getRiceBowl()
  *
  * 로그인은 실제 인증이 아닌 시연용 데모 로그인이다.
  * 점심 알림은 브라우저 권한과 열린 앱을 이용해 로컬에서 발송한다.
@@ -18,6 +19,7 @@ import type {
   NotificationSetting,
   NotificationSettingInput,
   RestaurantCard,
+  RiceBowl,
   User,
 } from '../types'
 import { badRequest, notFound } from './apiError'
@@ -26,6 +28,7 @@ import {
   assertRestaurantExists,
   getRestaurantCardsByIds,
 } from './restaurantService'
+import { getRiceBowlOf } from './reviewStore'
 import {
   clearSessionUser,
   getSessionUser,
@@ -119,6 +122,11 @@ export const userService = {
       user.id,
       readFavoriteIds(user.id).filter((id) => id !== restaurantId),
     )
+  },
+
+  /** 내 밥 한 공기 점수 */
+  async getRiceBowl(): Promise<ApiResponse<RiceBowl>> {
+    return { data: getRiceBowlOf(requireSessionUser().id) }
   },
 
   /** 점심 알림 설정. 저장한 적이 없으면 기본값(꺼짐, 11:30)을 돌려준다. */

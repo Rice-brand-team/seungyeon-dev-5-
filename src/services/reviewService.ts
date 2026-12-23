@@ -7,12 +7,16 @@
  *   POST   /reviews                 → create(input)           (로그인 필요)
  *   PATCH  /reviews/:id             → update(id, input)       (본인만)
  *   DELETE /reviews/:id             → remove(id)              (본인만)
+ *   PUT    /me/helpfuls/:reviewId   → addHelpful(reviewId)    (로그인 필요, 본인 후기 403)
+ *   DELETE /me/helpfuls/:reviewId   → removeHelpful(reviewId) (로그인 필요)
+ *   GET    /reviewers/best          → getBestReviewers()
  *
  * 로그인하지 않았으면 401, 남의 후기를 고치거나 지우려 하면 403 오류를 던진다.
  * 화면에서 버튼을 숨기는 것과 별개로, 통로에서도 한 번 더 막는다.
  */
 import type {
   ApiResponse,
+  BestReviewer,
   Id,
   PageQuery,
   PagedResponse,
@@ -22,17 +26,21 @@ import type {
   ReviewUpdateInput,
 } from '../types'
 import { badRequest, forbidden, notFound } from './apiError'
-import { createId, paginate } from './mockDb'
+import { countHelpfuls, countWeeklyHelpfuls, setHelpful } from './helpfulStore'
+import { createId, paginate, users } from './mockDb'
 import { assertRestaurantExists } from './restaurantService'
 import {
   deleteReviewRecord,
   getAllReviewRecords,
+  getPublicReviewRecords,
+  getRiceBowlOf,
   saveReviewRecord,
   toReview,
 } from './reviewStore'
 import { requireSessionUser } from './session'
 
 const CONTENT_MAX_LENGTH = 1000
+const BEST_REVIEWER_COUNT = 3
 
 function validateRating(rating: number): void {
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
@@ -49,10 +57,15 @@ function validateContent(content: string): string {
   return trimmed
 }
 
-function findOwnReview(reviewId: Id): ReviewRecord {
-  const user = requireSessionUser()
+function findReview(reviewId: Id): ReviewRecord {
   const review = getAllReviewRecords().find((item) => item.id === reviewId)
   if (!review) throw notFound('후기')
+  return review
+}
+
+function findOwnReview(reviewId: Id): ReviewRecord {
+  const user = requireSessionUser()
+  const review = findReview(reviewId)
   if (review.userId !== user.id) throw forbidden()
   return review
 }
@@ -131,5 +144,51 @@ export const reviewService = {
   async remove(reviewId: Id): Promise<void> {
     findOwnReview(reviewId)
     deleteReviewRecord(reviewId)
+  },
+
+  /** "도움돼요" 누르기. 이미 눌렀으면 그대로 둔다. 본인 후기면 403. */
+  async addHelpful(
+    reviewId: Id,
+  ): Promise<ApiResponse<{ isHelpful: true; helpfulCount: number }>> {
+    const user = requireSessionUser()
+    const review = findReview(reviewId)
+    if (review.userId === user.id) throw forbidden()
+    setHelpful(user.id, reviewId, true)
+    return { data: { isHelpful: true, helpfulCount: countHelpfuls([review]) } }
+  },
+
+  /** "도움돼요" 취소. 누르지 않은 후기여도 오류 없이 끝난다. */
+  async removeHelpful(reviewId: Id): Promise<void> {
+    setHelpful(requireSessionUser().id, reviewId, false)
+  },
+
+  /**
+   * 이번 주 베스트 리뷰어 0~3명. 이번 주(월~일)에 받은 "도움돼요"가 많은 순.
+   * 익명 후기가 받은 것은 세지 않고, 하나도 못 받은 사람은 뽑지 않는다.
+   */
+  async getBestReviewers(): Promise<ApiResponse<BestReviewer[]>> {
+    const reviewers = users
+      .map((user) => ({
+        displayName: user.displayName,
+        weeklyHelpfulCount: countWeeklyHelpfuls(
+          getPublicReviewRecords(user.id),
+        ),
+        riceBowlScore: getRiceBowlOf(user.id).score,
+        isDemo: true,
+      }))
+      .filter(({ weeklyHelpfulCount }) => weeklyHelpfulCount > 0)
+      .sort(
+        (a, b) =>
+          b.weeklyHelpfulCount - a.weeklyHelpfulCount ||
+          b.riceBowlScore - a.riceBowlScore ||
+          a.displayName.localeCompare(b.displayName, 'ko'),
+      )
+      .slice(0, BEST_REVIEWER_COUNT)
+    return {
+      data: reviewers.map((reviewer, index) => ({
+        rank: index + 1,
+        ...reviewer,
+      })),
+    }
   },
 }

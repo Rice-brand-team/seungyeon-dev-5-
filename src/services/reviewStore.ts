@@ -3,8 +3,11 @@
  * 예시 후기(reviews.json) 위에, 이 브라우저에서 쓰고 고치고 지운 내용을 덧씌운다.
  */
 import { LABELS } from '../constants/labels'
-import type { Review, ReviewRecord } from '../types'
+import type { Id, Review, ReviewRecord, RiceBowl } from '../types'
+import { getRiceBowl } from '../utils/riceBowl'
+import { countHelpfuls, deleteHelpfulsOfReview, isHelpfulBy } from './helpfulStore'
 import { seedReviews, users } from './mockDb'
+import { getSessionUser } from './session'
 import { STORAGE_KEYS, readStorage, writeStorage } from './storage'
 
 interface ReviewChanges {
@@ -56,6 +59,19 @@ export function deleteReviewRecord(reviewId: string): void {
     upserts: changes.upserts.filter((item) => item.id !== reviewId),
     deletedIds: [...new Set([...changes.deletedIds, reviewId])],
   })
+  deleteHelpfulsOfReview(reviewId)
+}
+
+/** 이름을 공개한 후기만. 익명 후기는 점수와 순위 어디에도 쓰지 않는다. */
+export function getPublicReviewRecords(userId: Id): ReviewRecord[] {
+  return getAllReviewRecords().filter(
+    (review) => review.userId === userId && !review.isAnonymous,
+  )
+}
+
+export function getRiceBowlOf(userId: Id): RiceBowl {
+  const reviews = getPublicReviewRecords(userId)
+  return getRiceBowl(reviews.length, countHelpfuls(reviews))
 }
 
 /** 화면용 후기로 바꾼다. 익명이면 작성자 이름을 숨긴다 (내부 userId는 유지). */
@@ -66,5 +82,10 @@ export function toReview(record: ReviewRecord): Review {
     authorDisplayName: record.isAnonymous
       ? LABELS.ANONYMOUS
       : (author?.displayName ?? LABELS.UNKNOWN),
+    helpfulCount: countHelpfuls([record]),
+    isHelpfulByMe: isHelpfulBy(getSessionUser()?.id ?? null, record.id),
+    authorRiceBowlScore: record.isAnonymous
+      ? null
+      : getRiceBowlOf(record.userId).score,
   }
 }
