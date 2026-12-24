@@ -1,0 +1,65 @@
+.interactive {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bj-space-3);
+}
+
+.starGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bj-space-1);
+}
+
+.starButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--bj-radius-s);
+  background-color: transparent;
+  cursor: pointer;
+  transition: background-color var(--bj-dur-fast) var(--bj-ease);
+}
+
+.starButton:hover:not(:disabled) {
+  background-color: var(--bj-bg-surface);
+}
+
+.starButton:disabled {
+  opacity: var(--bj-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.starFilled {
+  color: var(--bj-amber-500);
+}
+
+.starEmpty {
+  color: var(--bj-border-strong);
+}
+
+.scoreCaption {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bj-text-accent);
+}
+
+.readOnly {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bj-space-1);
+}
+
+.readOnlyStars {
+  display: inline-flex;
+  align-items: center;
+}
+
+.readOnlyValue {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--bj-text-primary);
+}
