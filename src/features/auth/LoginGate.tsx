@@ -70,7 +70,9 @@ export function LoginGate({
     return (
       <div className={styles.wrapper}>
         <section className={styles.card} aria-labelledby="login-gate-title">
-          <span className={styles.badge}>{LABELS.DEMO_LOGIN}</span>
+          {!userService.isEmailAuthConfigured() && (
+            <span className={styles.badge}>{LABELS.DEMO_LOGIN}</span>
+          )}
           <h1 className={styles.title} id="login-gate-title">
             {message}
           </h1>

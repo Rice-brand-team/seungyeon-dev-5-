@@ -99,7 +99,7 @@ export const reviewService = {
       content,
       isAnonymous: input.isAnonymous,
       media: input.media && input.media.length > 0 ? input.media : undefined,
-      isDemo: true,
+      isDemo: user.authProvider === 'demo',
       createdAt: now,
       updatedAt: now,
     }

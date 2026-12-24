@@ -151,12 +151,8 @@ export function ReviewList({
                   </div>
                 )}
 
-                <div className={styles.bottomRow}>
-                  {review.isDemo && (
-                    <span className={styles.demoBadge}>{LABELS.DEMO_DATA}</span>
-                  )}
-
-                  {ownReview && (
+                {ownReview && (
+                  <div className={styles.bottomRow}>
                     <div className={styles.ownerActions}>
                       <Link
                         className={styles.editLink}
@@ -172,8 +168,8 @@ export function ReviewList({
                         삭제
                       </button>
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
               </li>
             )
           })}

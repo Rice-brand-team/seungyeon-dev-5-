@@ -94,7 +94,6 @@ export function ReviewForm({
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
       <div className={styles.header}>
-        <span className={styles.demoBadge}>{LABELS.DEMO_DATA}</span>
         <h1 className={styles.title}>
           {mode === 'new' ? '후기 작성' : '후기 수정'}
         </h1>
@@ -151,7 +150,7 @@ export function ReviewForm({
           </p>
         ) : (
           <p id="review-content-hint" className={styles.hint}>
-            작성한 후기는 이 브라우저에 시연용으로 저장돼요.
+            맛·가격·분위기 등 솔직한 점심 후기를 남겨 주세요.
           </p>
         )}
       </div>
