@@ -130,7 +130,11 @@ export function MyPage() {
         {!isLoading && !user && (
           <section className={styles.loginPrompt}>
             <h2>로그인이 필요해요</h2>
-            <p>데모 계정으로 로그인하면 찜한 식당과 내가 쓴 후기를 볼 수 있어요.</p>
+            <p>
+              {userService.isEmailAuthConfigured()
+                ? '로그인하면 찜한 식당과 내가 쓴 후기를 볼 수 있어요.'
+                : '데모 계정으로 로그인하면 찜한 식당과 내가 쓴 후기를 볼 수 있어요.'}
+            </p>
             <Link className={styles.primaryButton} to={ROUTES.LOGIN}>로그인하기</Link>
           </section>
         )}
@@ -149,7 +153,7 @@ export function MyPage() {
               <div className={styles.avatar} aria-hidden="true">{user.displayName.slice(-1)}</div>
               <div className={styles.profileInfo}>
                 <strong>{user.displayName}님</strong>
-                <p>{LABELS.DEMO_LOGIN}</p>
+                {user.authProvider === 'demo' && <p>{LABELS.DEMO_LOGIN}</p>}
               </div>
               <button className={styles.logoutButton} type="button" onClick={() => void handleLogout()}>
                 로그아웃
@@ -215,7 +219,6 @@ export function MyPage() {
                         <p className={styles.itemMeta}>
                           {formatDistanceM(restaurant.distanceM)} · {formatPriceKRW(restaurant.priceKRW)}
                         </p>
-                        {restaurant.isDemo && <span className={styles.demoBadge}>{LABELS.DEMO_DATA}</span>}
                       </div>
                       <button
                         className={styles.removeButton}
@@ -255,7 +258,6 @@ export function MyPage() {
                         {'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}
                       </p>
                       <p className={styles.reviewContent}>{review.content}</p>
-                      {review.isDemo && <span className={styles.demoBadge}>{LABELS.DEMO_DATA}</span>}
                     </article>
                   ))
                 )}

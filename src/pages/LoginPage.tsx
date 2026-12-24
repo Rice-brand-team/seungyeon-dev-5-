@@ -491,14 +491,11 @@ export function LoginPage() {
   return (
     <div className={styles.page}>
       <section className={styles.card} aria-labelledby="login-title">
-        <div className={styles.badgeRow}>
-          {emailAuthEnabled ? (
-            <span className={styles.verifiedBadge}>실제 이메일 인증 연동</span>
-          ) : (
+        {!emailAuthEnabled && (
+          <div className={styles.badgeRow}>
             <span className={styles.badge}>{LABELS.DEMO_LOGIN}</span>
-          )}
-          <span className={styles.demoDataBadge}>빠른 시연 로그인 지원</span>
-        </div>
+          </div>
+        )}
 
         <h1 className={styles.title} id="login-title">
           {mode === 'login' ? '밥잘알 로그인' : '밥잘알 회원가입'}
