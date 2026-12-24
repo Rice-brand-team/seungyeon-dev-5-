@@ -25,6 +25,7 @@ import {
   getRestaurantCardsByIds,
 } from './restaurantService'
 import {
+  ADMIN_USER,
   addStoredAccount,
   clearSessionUser,
   getAllUsers,
@@ -86,6 +87,7 @@ function mapSupabaseUser(authUser: SupabaseAuthUser): User {
   const metadata = authUser.user_metadata as
     | { display_name?: unknown; username?: unknown }
     | undefined
+  const appMetadata = authUser.app_metadata as { role?: unknown } | undefined
   const displayNameCandidate =
     typeof metadata?.display_name === 'string' && metadata.display_name.trim()
       ? metadata.display_name.trim()
@@ -97,6 +99,7 @@ function mapSupabaseUser(authUser: SupabaseAuthUser): User {
     id: authUser.id,
     displayName: displayNameCandidate,
     authProvider: 'supabase-email',
+    role: appMetadata?.role === 'admin' ? 'admin' : 'user',
     createdAt: authUser.created_at ?? new Date().toISOString(),
   }
 }
@@ -443,7 +446,7 @@ export const userService = {
     }
   },
 
-  /** 아이디(또는 이메일)와 비밀번호로 로그인한다. */
+  /** 아이디(또는 이메일)와 비밀번호로 로그인한다. 관리자 계정도 여기서 로그인할 수 있다. */
   async loginWithCredentials(
     input: LoginCredentialsInput,
   ): Promise<ApiResponse<User>> {
@@ -455,6 +458,28 @@ export const userService = {
     }
     if (!password) {
       throw badRequest('비밀번호를 입력해 주세요.')
+    }
+
+    const adminUsername = import.meta.env.VITE_ADMIN_USERNAME?.trim()
+    const adminPassword = import.meta.env.VITE_ADMIN_PASSWORD
+    if (
+      adminUsername &&
+      adminPassword &&
+      rawIdentifier.toLowerCase() === adminUsername.toLowerCase()
+    ) {
+      if (password !== adminPassword) {
+        throw new ApiError(
+          401,
+          'UNAUTHORIZED',
+          '아이디(이메일) 또는 비밀번호가 올바르지 않아요.',
+        )
+      }
+      if (supabase) {
+        await supabase.auth.signOut()
+      }
+      setCachedAuthUser(ADMIN_USER)
+      setSessionUser(ADMIN_USER.id)
+      return { data: ADMIN_USER }
     }
 
     if (supabase) {
@@ -543,6 +568,10 @@ export const userService = {
 
   /** 지금 로그인한 사용자. 로그인하지 않았으면 null (오류 없이 확인만 할 때). */
   async getMeOrNull(): Promise<ApiResponse<User | null>> {
+    const localSession = getSessionUser()
+    if (localSession?.role === 'admin' && localSession.authProvider === 'admin') {
+      return { data: localSession }
+    }
     if (supabase) {
       const { data } = await supabase.auth.getSession()
       if (data.session?.user) {
