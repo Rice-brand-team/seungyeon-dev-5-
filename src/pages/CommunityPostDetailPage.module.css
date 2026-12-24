@@ -135,6 +135,13 @@
   word-break: break-word;
 }
 
+.reactionRow {
+  padding-top: var(--bj-space-4);
+  border-top: 1px solid var(--bj-border-default);
+  display: flex;
+  align-items: center;
+}
+
 .error {
   font-size: 13px;
   color: var(--bj-red-500);

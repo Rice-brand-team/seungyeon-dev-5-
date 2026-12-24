@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ROUTES, toCommunityEdit } from '../constants/routes'
+import { CommunityComments } from '../features/community/CommunityComments'
 import { CommunityDeleteDialog } from '../features/community/CommunityDeleteDialog'
+import { CommunityLikeButton } from '../features/community/CommunityLikeButton'
 import {
   COMMUNITY_CATEGORY_LABELS,
   formatCommunityDate,
@@ -115,55 +117,67 @@ export function CommunityPostDetailPage() {
         )}
 
         {status === 'ready' && post && (
-          <article className={styles.article}>
-            <header className={styles.header}>
-              <div className={styles.badgeRow}>
-                <span className={styles.categoryBadge}>
-                  {COMMUNITY_CATEGORY_LABELS[post.category]}
-                </span>
-                {post.region && (
-                  <span className={styles.region}>{post.region}</span>
-                )}
-              </div>
-
-              <h1 className={styles.title}>{post.title}</h1>
-
-              <div className={styles.metaRow}>
-                <span className={styles.meta}>
-                  {post.authorDisplayName} ·{' '}
-                  <span className="bj-tabular-nums">
-                    {formatCommunityDate(post.createdAt)}
+          <>
+            <article className={styles.article}>
+              <header className={styles.header}>
+                <div className={styles.badgeRow}>
+                  <span className={styles.categoryBadge}>
+                    {COMMUNITY_CATEGORY_LABELS[post.category]}
                   </span>
-                </span>
+                  {post.region && (
+                    <span className={styles.region}>{post.region}</span>
+                  )}
+                </div>
 
-                {isOwner && (
-                  <div className={styles.ownerActions}>
-                    <Link
-                      to={toCommunityEdit(post.id)}
-                      className={styles.secondaryButton}
-                    >
-                      수정
-                    </Link>
-                    <button
-                      type="button"
-                      className={styles.dangerButton}
-                      onClick={() => setDeleteOpen(true)}
-                    >
-                      삭제
-                    </button>
-                  </div>
-                )}
+                <h1 className={styles.title}>{post.title}</h1>
+
+                <div className={styles.metaRow}>
+                  <span className={styles.meta}>
+                    {post.authorDisplayName} ·{' '}
+                    <span className="bj-tabular-nums">
+                      {formatCommunityDate(post.createdAt)}
+                    </span>
+                  </span>
+
+                  {isOwner && (
+                    <div className={styles.ownerActions}>
+                      <Link
+                        to={toCommunityEdit(post.id)}
+                        className={styles.secondaryButton}
+                      >
+                        수정
+                      </Link>
+                      <button
+                        type="button"
+                        className={styles.dangerButton}
+                        onClick={() => setDeleteOpen(true)}
+                      >
+                        삭제
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </header>
+
+              <div className={styles.body}>{post.content}</div>
+
+              <div className={styles.reactionRow}>
+                <CommunityLikeButton
+                  postId={post.id}
+                  initialLiked={post.isLiked}
+                  initialCount={post.likeCount}
+                />
               </div>
-            </header>
 
-            <div className={styles.body}>{post.content}</div>
+              {actionError && (
+                <p className={styles.error} role="alert">
+                  {actionError}
+                </p>
+              )}
+            </article>
 
-            {actionError && (
-              <p className={styles.error} role="alert">
-                {actionError}
-              </p>
-            )}
-          </article>
+            <CommunityComments postId={post.id} currentUser={currentUser} />
+          </>
         )}
 
         <CommunityDeleteDialog
