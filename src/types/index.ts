@@ -123,8 +123,9 @@ export interface ReviewRecord {
 export interface User {
   id: Id
   displayName: string
-  /** 데모 로그인은 'demo' */
+  /** 데모 로그인은 'demo', 이메일 인증은 'supabase-email', 관리자는 'admin' */
   authProvider: string
+  role?: 'user' | 'admin'
   createdAt: IsoDateTime
 }
 

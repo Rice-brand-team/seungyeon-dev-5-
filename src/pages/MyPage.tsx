@@ -153,6 +153,7 @@ export function MyPage() {
               <div className={styles.avatar} aria-hidden="true">{user.displayName.slice(-1)}</div>
               <div className={styles.profileInfo}>
                 <strong>{user.displayName}님</strong>
+                {user.role === 'admin' && <p>관리자 계정 (후기·커뮤니티 삭제 관리 가능)</p>}
                 {user.authProvider === 'demo' && <p>{LABELS.DEMO_LOGIN}</p>}
               </div>
               <button className={styles.logoutButton} type="button" onClick={() => void handleLogout()}>
