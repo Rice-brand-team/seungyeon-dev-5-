@@ -8,6 +8,8 @@ const PREFIX = 'bapjallal:v1:'
 
 export const STORAGE_KEYS = {
   SESSION_USER_ID: 'sessionUserId',
+  AUTH_USER_CACHE: 'authUserCache',
+  DEMO_USERS: 'demoUsers',
   FAVORITES: 'favorites',
   REVIEW_CHANGES: 'reviewChanges',
   NOTIFICATION_SETTINGS: 'notificationSettings',

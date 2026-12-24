@@ -4,7 +4,8 @@
  */
 import { LABELS } from '../constants/labels'
 import type { Review, ReviewRecord } from '../types'
-import { seedReviews, users } from './mockDb'
+import { seedReviews } from './mockDb'
+import { findUserById } from './session'
 import { STORAGE_KEYS, readStorage, writeStorage } from './storage'
 
 interface ReviewChanges {
@@ -60,7 +61,7 @@ export function deleteReviewRecord(reviewId: string): void {
 
 /** 화면용 후기로 바꾼다. 익명이면 작성자 이름을 숨긴다 (내부 userId는 유지). */
 export function toReview(record: ReviewRecord): Review {
-  const author = users.find((user) => user.id === record.userId)
+  const author = findUserById(record.userId)
   return {
     ...record,
     authorDisplayName: record.isAnonymous
