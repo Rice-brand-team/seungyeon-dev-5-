@@ -17,8 +17,8 @@ import type {
   Id,
 } from '../types'
 import { badRequest, forbidden, notFound } from './apiError'
-import { createId, users } from './mockDb'
-import { getSessionUser, requireSessionUser } from './session'
+import { createId } from './mockDb'
+import { findUserById, getSessionUser, requireSessionUser } from './session'
 import { STORAGE_KEYS, readStorage, writeStorage } from './storage'
 
 interface PostChanges {
@@ -73,11 +73,7 @@ function readLikesMap(): LikesByPost {
 
 function resolveAuthorName(userId: Id, isAnonymous: boolean): string {
   if (isAnonymous) return LABELS.ANONYMOUS
-  const sessionUser = getSessionUser()
-  if (sessionUser && sessionUser.id === userId) {
-    return sessionUser.displayName
-  }
-  const found = users.find((item) => item.id === userId)
+  const found = findUserById(userId)
   return found?.displayName ?? LABELS.UNKNOWN
 }
 
