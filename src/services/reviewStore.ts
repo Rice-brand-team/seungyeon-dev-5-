@@ -6,8 +6,8 @@ import { LABELS } from '../constants/labels'
 import type { Id, Review, ReviewRecord, RiceBowl } from '../types'
 import { getRiceBowl } from '../utils/riceBowl'
 import { countHelpfuls, deleteHelpfulsOfReview, isHelpfulBy } from './helpfulStore'
-import { seedReviews, users } from './mockDb'
-import { getSessionUser } from './session'
+import { seedReviews } from './mockDb'
+import { findUserById, getSessionUser } from './session'
 import { STORAGE_KEYS, readStorage, writeStorage } from './storage'
 
 interface ReviewChanges {
@@ -76,7 +76,7 @@ export function getRiceBowlOf(userId: Id): RiceBowl {
 
 /** 화면용 후기로 바꾼다. 익명이면 작성자 이름을 숨긴다 (내부 userId는 유지). */
 export function toReview(record: ReviewRecord): Review {
-  const author = users.find((user) => user.id === record.userId)
+  const author = findUserById(record.userId)
   return {
     ...record,
     authorDisplayName: record.isAnonymous

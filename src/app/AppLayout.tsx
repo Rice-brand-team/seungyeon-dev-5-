@@ -3,6 +3,7 @@ import { BottomNav } from '../components/common/BottomNav'
 import { Header } from '../components/common/Header'
 import { withCompany } from '../features/location/companyQuery'
 import { ROUTES } from '../constants/routes'
+import { userService } from '../services'
 import { LunchNotificationScheduler } from './LunchNotificationScheduler'
 import styles from './AppLayout.module.css'
 import { useSelectedCompany } from './useSelectedCompany'
@@ -15,6 +16,11 @@ import { useSelectedCompany } from './useSelectedCompany'
 export function AppLayout() {
   const navigate = useNavigate()
   const { companyId, companyName, redirectTo } = useSelectedCompany()
+
+  async function handleAccountClick() {
+    const { data: currentUser } = await userService.getMeOrNull()
+    navigate(currentUser ? ROUTES.MY : ROUTES.LOGIN)
+  }
 
   return (
     <div className={styles.layout}>
@@ -29,7 +35,7 @@ export function AppLayout() {
               : ROUTES.LOCATION,
           )
         }
-        onLoginClick={() => navigate(ROUTES.LOGIN)}
+        onLoginClick={() => void handleAccountClick()}
       />
       <main className={styles.main}>
         {redirectTo ? <Navigate to={redirectTo} replace /> : <Outlet />}
