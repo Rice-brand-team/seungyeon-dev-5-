@@ -18,6 +18,13 @@
   gap: var(--bj-space-4);
 }
 
+.leftGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--bj-space-4);
+  min-width: 0;
+}
+
 .brand {
   min-height: 44px;
   display: inline-flex;
@@ -25,6 +32,44 @@
   color: var(--bj-text-primary);
   font-size: 22px;
   font-weight: 800;
+  white-space: nowrap;
+}
+
+.primaryNav {
+  display: flex;
+  align-items: center;
+  gap: var(--bj-space-1);
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--bj-space-3);
+  border-radius: var(--bj-radius-full);
+  color: var(--bj-text-secondary);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    background-color var(--bj-dur-base) var(--bj-ease),
+    color var(--bj-dur-base) var(--bj-ease);
+}
+
+.navLink:hover {
+  background-color: var(--bj-bg-subtle);
+  color: var(--bj-text-primary);
+}
+
+.navLinkActive {
+  background-color: var(--bj-fill-brand-weak);
+  color: var(--bj-text-accent);
+}
+
+.navLinkActive:hover {
+  background-color: var(--bj-fill-brand-weak);
+  color: var(--bj-text-accent);
 }
 
 .actions {
@@ -85,7 +130,8 @@
 
 .locationButton:focus-visible,
 .loginButton:focus-visible,
-.brand:focus-visible {
+.brand:focus-visible,
+.navLink:focus-visible {
   outline: 2px solid var(--bj-border-focus);
   outline-offset: 2px;
 }
@@ -96,11 +142,21 @@
   }
 
   .inner {
-    padding: 0 var(--bj-space-4);
+    padding: 0 var(--bj-space-3);
+    gap: var(--bj-space-2);
+  }
+
+  .leftGroup {
+    gap: var(--bj-space-2);
   }
 
   .brand {
-    font-size: 20px;
+    font-size: 19px;
+  }
+
+  .navLink {
+    padding: 0 var(--bj-space-2);
+    font-size: 13px;
   }
 
   .locationButton {

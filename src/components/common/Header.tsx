@@ -1,28 +1,58 @@
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { ROUTES } from '../../constants/routes'
+import { withCompany } from '../../features/location/companyQuery'
+import type { Id } from '../../types'
 import styles from './Header.module.css'
 
 export interface HeaderProps {
+  companyId?: Id
   locationName?: string
   onLocationClick?: () => void
   onLoginClick?: () => void
 }
 
 export function Header({
+  companyId,
   locationName = '회사 위치 설정',
   onLocationClick,
   onLoginClick,
 }: HeaderProps) {
+  const { pathname } = useLocation()
+  const mapTo = companyId ? withCompany(ROUTES.MAP, companyId) : ROUTES.MAP
+  const isMapActive = pathname === ROUTES.MAP
+  const isCommunityActive =
+    pathname === ROUTES.COMMUNITY ||
+    pathname.startsWith(`${ROUTES.COMMUNITY}/`)
+
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
-        <Link
-          className={styles.brand}
-          to={ROUTES.LANDING}
-          aria-label="밥잘알 홈으로 이동"
-        >
-          <span className="bj-logo">밥잘알</span>
-        </Link>
+        <div className={styles.leftGroup}>
+          <Link
+            className={styles.brand}
+            to={ROUTES.LANDING}
+            aria-label="밥잘알 홈으로 이동"
+          >
+            <span className="bj-logo">밥잘알</span>
+          </Link>
+
+          <nav className={styles.primaryNav} aria-label="주요 화면 이동">
+            <Link
+              className={`${styles.navLink}${isMapActive ? ` ${styles.navLinkActive}` : ''}`}
+              to={mapTo}
+              aria-current={isMapActive ? 'page' : undefined}
+            >
+              지도
+            </Link>
+            <Link
+              className={`${styles.navLink}${isCommunityActive ? ` ${styles.navLinkActive}` : ''}`}
+              to={ROUTES.COMMUNITY}
+              aria-current={isCommunityActive ? 'page' : undefined}
+            >
+              커뮤니티
+            </Link>
+          </nav>
+        </div>
 
         <nav className={styles.actions} aria-label="헤더 메뉴">
           <button
