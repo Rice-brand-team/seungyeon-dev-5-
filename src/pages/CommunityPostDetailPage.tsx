@@ -78,6 +78,8 @@ export function CommunityPostDetailPage() {
   }
 
   const isOwner = Boolean(post && currentUser && post.userId === currentUser.id)
+  const isAdmin = currentUser?.role === 'admin'
+  const canDelete = isOwner || isAdmin
 
   return (
     <div className={styles.page}>
@@ -139,20 +141,22 @@ export function CommunityPostDetailPage() {
                     </span>
                   </span>
 
-                  {isOwner && (
+                  {canDelete && (
                     <div className={styles.ownerActions}>
-                      <Link
-                        to={toCommunityEdit(post.id)}
-                        className={styles.secondaryButton}
-                      >
-                        수정
-                      </Link>
+                      {isOwner && (
+                        <Link
+                          to={toCommunityEdit(post.id)}
+                          className={styles.secondaryButton}
+                        >
+                          수정
+                        </Link>
+                      )}
                       <button
                         type="button"
                         className={styles.dangerButton}
                         onClick={() => setDeleteOpen(true)}
                       >
-                        삭제
+                        {isOwner ? '삭제' : '관리자 삭제'}
                       </button>
                     </div>
                   )}

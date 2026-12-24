@@ -142,6 +142,7 @@ export function CommunityComments({
           {comments.map((comment) => {
             const isOwner =
               currentUser !== null && comment.userId === currentUser.id
+            const canDelete = isOwner || currentUser?.role === 'admin'
             return (
               <li key={comment.id} className={styles.item}>
                 <div className={styles.itemTop}>
@@ -151,13 +152,13 @@ export function CommunityComments({
                       {formatCommunityDate(comment.createdAt)}
                     </span>
                   </span>
-                  {isOwner && (
+                  {canDelete && (
                     <button
                       type="button"
                       className={styles.deleteButton}
                       onClick={() => setDeletingId(comment.id)}
                     >
-                      삭제
+                      {isOwner ? '삭제' : '관리자 삭제'}
                     </button>
                   )}
                 </div>

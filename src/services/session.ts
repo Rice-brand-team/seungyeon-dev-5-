@@ -7,6 +7,20 @@ import { unauthorized } from './apiError'
 import { users as seedUsers } from './mockDb'
 import { STORAGE_KEYS, readStorage, removeStorage, writeStorage } from './storage'
 
+export const ADMIN_USER_ID: Id = '44444444-4444-4444-8444-000000000099'
+
+export const ADMIN_USER: User = {
+  id: ADMIN_USER_ID,
+  displayName: '밥잘알 관리자',
+  authProvider: 'admin',
+  role: 'admin',
+  createdAt: '2026-12-24T00:00:00Z',
+}
+
+export function isAdminUser(user: User | null): boolean {
+  return user?.role === 'admin'
+}
+
 export interface StoredLocalAccount {
   user: User
   username: string
@@ -75,10 +89,11 @@ export function setCachedAuthUser(user: User | null): void {
   writeStorage<User>(STORAGE_KEYS.AUTH_USER_CACHE, user)
 }
 
-/** 기본 시연 계정 + 로컬 가입 계정 + 현재 인증 사용자 */
+/** 기본 시연 계정 + 로컬 가입 계정 + 관리자 + 현재 인증 사용자 */
 export function getAllUsers(): User[] {
   const byId = new Map<Id, User>()
   for (const user of seedUsers) byId.set(user.id, user)
+  byId.set(ADMIN_USER.id, ADMIN_USER)
   for (const account of readStoredAccounts()) {
     byId.set(account.user.id, account.user)
   }

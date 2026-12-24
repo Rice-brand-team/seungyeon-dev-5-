@@ -18,7 +18,12 @@ import type {
 } from '../types'
 import { badRequest, forbidden, notFound } from './apiError'
 import { createId } from './mockDb'
-import { findUserById, getSessionUser, requireSessionUser } from './session'
+import {
+  findUserById,
+  getSessionUser,
+  isAdminUser,
+  requireSessionUser,
+} from './session'
 import { STORAGE_KEYS, readStorage, writeStorage } from './storage'
 
 interface PostChanges {
@@ -255,7 +260,12 @@ export const communityService = {
   },
 
   async remove(postId: Id): Promise<void> {
-    findOwnPost(postId)
+    const user = requireSessionUser()
+    const found = readAllPostRecords().find((item) => item.id === postId)
+    if (!found) throw notFound('게시글')
+    if (found.userId !== user.id && !isAdminUser(user)) {
+      throw forbidden()
+    }
     const changes = readPostChanges()
     writeStorage<PostChanges>(STORAGE_KEYS.COMMUNITY_POSTS, {
       upserts: changes.upserts.filter((item) => item.id !== postId),
@@ -337,7 +347,9 @@ export const communityService = {
     const all = readAllComments()
     const target = all.find((item) => item.id === commentId)
     if (!target) throw notFound('댓글')
-    if (target.userId !== user.id) throw forbidden()
+    if (target.userId !== user.id && !isAdminUser(user)) {
+      throw forbidden()
+    }
 
     writeStorage<CommunityCommentRecord[]>(
       STORAGE_KEYS.COMMUNITY_COMMENTS,
