@@ -32,6 +32,8 @@ export const ROUTES = {
   MY: '/my',
   /** 알림 설정 (8번) */
   MY_NOTIFICATIONS: '/my/notifications',
+  /** 커뮤니티 목록 (10번) */
+  COMMUNITY: '/community',
 } as const
 
 /** 식당 상세 주소. 지도 핀과 목록 카드가 같은 함수를 쓴다. */

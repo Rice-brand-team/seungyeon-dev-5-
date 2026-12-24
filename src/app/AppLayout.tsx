@@ -20,6 +20,7 @@ export function AppLayout() {
     <div className={styles.layout}>
       <LunchNotificationScheduler />
       <Header
+        companyId={companyId}
         locationName={companyName}
         onLocationClick={() =>
           navigate(
