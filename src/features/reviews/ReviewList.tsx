@@ -112,6 +112,8 @@ export function ReviewList({
         <ul className={styles.list}>
           {reviews.map((review) => {
             const ownReview = isReviewOwner(review, currentUser)
+            const isAdmin = currentUser?.role === 'admin'
+            const canDelete = ownReview || isAdmin
             return (
               <li key={review.id} className={styles.item}>
                 <div className={styles.topRow}>
@@ -151,21 +153,23 @@ export function ReviewList({
                   </div>
                 )}
 
-                {ownReview && (
+                {canDelete && (
                   <div className={styles.bottomRow}>
                     <div className={styles.ownerActions}>
-                      <Link
-                        className={styles.editLink}
-                        to={toReviewEdit(review.id)}
-                      >
-                        수정
-                      </Link>
+                      {ownReview && (
+                        <Link
+                          className={styles.editLink}
+                          to={toReviewEdit(review.id)}
+                        >
+                          수정
+                        </Link>
+                      )}
                       <button
                         type="button"
                         className={styles.deleteButton}
                         onClick={() => setDeletingReviewId(review.id)}
                       >
-                        삭제
+                        {ownReview ? '삭제' : '관리자 삭제'}
                       </button>
                     </div>
                   </div>
