@@ -6,6 +6,7 @@
  */
 import { createBrowserRouter } from 'react-router'
 import { ROUTES } from '../constants/routes'
+import { CommunityListPage } from '../pages/CommunityListPage'
 import { ComparePage } from '../pages/ComparePage'
 import { GamesPage } from '../pages/GamesPage'
 import { LandingPage } from '../pages/LandingPage'
@@ -36,6 +37,7 @@ export const router = createBrowserRouter([
       { path: ROUTES.REVIEW_EDIT, element: <ReviewEditorPage mode="edit" /> },
       { path: ROUTES.MY, element: <MyPage /> },
       { path: ROUTES.MY_NOTIFICATIONS, element: <NotificationPage /> },
+      { path: ROUTES.COMMUNITY, element: <CommunityListPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

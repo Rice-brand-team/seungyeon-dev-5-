@@ -14,6 +14,9 @@ export const STORAGE_KEYS = {
   NOTIFICATION_SETTINGS: 'notificationSettings',
   PLACES: 'places',
   RESTAURANTS: 'restaurants',
+  COMMUNITY_POSTS: 'communityPosts',
+  COMMUNITY_COMMENTS: 'communityComments',
+  COMMUNITY_LIKES: 'communityLikes',
 } as const
 
 type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS]

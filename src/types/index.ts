@@ -309,3 +309,79 @@ export type ApiErrorCode =
   | 'NOT_FOUND'
   | 'CONFLICT'
   | 'SERVER_ERROR'
+
+// ---------------------------------------------------------------------------
+// 커뮤니티 (10번 파트)
+// ---------------------------------------------------------------------------
+
+export const COMMUNITY_CATEGORIES = [
+  'recommend',
+  'mate',
+  'solo',
+  'free',
+] as const
+export type CommunityCategory = (typeof COMMUNITY_CATEGORIES)[number]
+
+export const COMMUNITY_SORTS = ['latest', 'popular'] as const
+export type CommunitySort = (typeof COMMUNITY_SORTS)[number]
+
+export interface CommunityPostRecord {
+  id: Id
+  category: CommunityCategory
+  title: string
+  content: string
+  region: string | null
+  userId: Id
+  isAnonymous: boolean
+  isDemo: boolean
+  createdAt: IsoDateTime
+  updatedAt: IsoDateTime
+}
+
+export interface CommunityPost extends CommunityPostRecord {
+  authorDisplayName: string
+  likeCount: number
+  isLiked: boolean
+  commentCount: number
+}
+
+export interface CommunityCommentRecord {
+  id: Id
+  postId: Id
+  userId: Id
+  content: string
+  isAnonymous: boolean
+  createdAt: IsoDateTime
+}
+
+export interface CommunityComment extends CommunityCommentRecord {
+  authorDisplayName: string
+}
+
+export interface CommunityQuery {
+  category?: CommunityCategory
+  q?: string
+  sort?: CommunitySort
+}
+
+export interface CommunityPostCreateInput {
+  category: CommunityCategory
+  title: string
+  content: string
+  region?: string | null
+  isAnonymous: boolean
+}
+
+export interface CommunityPostUpdateInput {
+  category?: CommunityCategory
+  title?: string
+  content?: string
+  region?: string | null
+  isAnonymous?: boolean
+}
+
+export interface CommunityCommentCreateInput {
+  postId: Id
+  content: string
+  isAnonymous: boolean
+}

@@ -34,6 +34,12 @@ export const ROUTES = {
   MY_NOTIFICATIONS: '/my/notifications',
   /** 커뮤니티 목록 (10번) */
   COMMUNITY: '/community',
+  /** 커뮤니티 글 작성 (10번) */
+  COMMUNITY_NEW: '/community/new',
+  /** 커뮤니티 글 상세 (10번) */
+  COMMUNITY_DETAIL: '/community/:id',
+  /** 커뮤니티 글 수정 (10번) */
+  COMMUNITY_EDIT: '/community/:id/edit',
 } as const
 
 /** 식당 상세 주소. 지도 핀과 목록 카드가 같은 함수를 쓴다. */
@@ -56,4 +62,14 @@ export function toLogin(redirectTo?: string): string {
   return redirectTo
     ? `${ROUTES.LOGIN}?redirectTo=${encodeURIComponent(redirectTo)}`
     : ROUTES.LOGIN
+}
+
+/** 커뮤니티 글 상세 주소 */
+export function toCommunityDetail(postId: Id): string {
+  return `/community/${encodeURIComponent(postId)}`
+}
+
+/** 커뮤니티 글 수정 주소 */
+export function toCommunityEdit(postId: Id): string {
+  return `/community/${encodeURIComponent(postId)}/edit`
 }
