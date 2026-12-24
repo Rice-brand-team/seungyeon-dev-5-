@@ -111,7 +111,7 @@ export const reviewService = {
       rating: input.rating,
       content,
       isAnonymous: input.isAnonymous,
-      isDemo: true,
+      isDemo: user.authProvider === 'demo',
       createdAt: now,
       updatedAt: now,
     }
