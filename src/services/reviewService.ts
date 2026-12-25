@@ -98,6 +98,7 @@ export const reviewService = {
       rating: input.rating,
       content,
       isAnonymous: input.isAnonymous,
+      media: input.media && input.media.length > 0 ? input.media : undefined,
       isDemo: user.authProvider === 'demo',
       createdAt: now,
       updatedAt: now,
@@ -121,6 +122,12 @@ export const reviewService = {
           ? validateContent(input.content)
           : review.content,
       isAnonymous: input.isAnonymous ?? review.isAnonymous,
+      media:
+        input.media !== undefined
+          ? input.media.length > 0
+            ? input.media
+            : undefined
+          : review.media,
       updatedAt: new Date().toISOString(),
     }
     saveReviewRecord(record)

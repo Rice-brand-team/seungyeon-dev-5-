@@ -105,6 +105,15 @@ export interface RatingSummary {
   reviewCount: number
 }
 
+/** 후기 첨부 사진 · 영상 */
+export interface ReviewMedia {
+  id: Id
+  kind: 'image' | 'video'
+  name: string
+  mimeType: string
+  dataUrl: string
+}
+
 /** 후기 원본 — reviews.json */
 export interface ReviewRecord {
   id: Id
@@ -114,6 +123,7 @@ export interface ReviewRecord {
   rating: number
   content: string
   isAnonymous: boolean
+  media?: ReviewMedia[]
   isDemo: boolean
   createdAt: IsoDateTime
   updatedAt: IsoDateTime
@@ -238,12 +248,14 @@ export interface ReviewCreateInput {
   rating: number
   content: string
   isAnonymous: boolean
+  media?: ReviewMedia[]
 }
 
 export interface ReviewUpdateInput {
   rating?: number
   content?: string
   isAnonymous?: boolean
+  media?: ReviewMedia[]
 }
 
 export interface NotificationSettingInput {
