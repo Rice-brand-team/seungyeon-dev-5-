@@ -41,3 +41,5 @@ export const forbidden = () =>
   new ApiError(403, 'FORBIDDEN', '권한이 없어요.')
 export const notFound = (what: string) =>
   new ApiError(404, 'NOT_FOUND', `${what}을(를) 찾을 수 없어요.`)
+export const conflict = (message: string) =>
+  new ApiError(409, 'CONFLICT', message)

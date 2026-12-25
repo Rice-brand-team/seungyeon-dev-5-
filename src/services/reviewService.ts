@@ -37,7 +37,7 @@ import {
   saveReviewRecord,
   toReview,
 } from './reviewStore'
-import { requireSessionUser } from './session'
+import { isAdminUser, requireSessionUser } from './session'
 
 const CONTENT_MAX_LENGTH = 1000
 const BEST_REVIEWER_COUNT = 3
@@ -111,7 +111,7 @@ export const reviewService = {
       rating: input.rating,
       content,
       isAnonymous: input.isAnonymous,
-      isDemo: true,
+      isDemo: user.authProvider === 'demo',
       createdAt: now,
       updatedAt: now,
     }
@@ -140,9 +140,14 @@ export const reviewService = {
     return { data: toReview(record) }
   },
 
-  /** 내 후기 지우기 */
+  /** 내 후기 또는 관리자 권한으로 후기 지우기 */
   async remove(reviewId: Id): Promise<void> {
-    findOwnReview(reviewId)
+    const user = requireSessionUser()
+    const review = getAllReviewRecords().find((item) => item.id === reviewId)
+    if (!review) throw notFound('후기')
+    if (review.userId !== user.id && !isAdminUser(user)) {
+      throw forbidden()
+    }
     deleteReviewRecord(reviewId)
   },
 

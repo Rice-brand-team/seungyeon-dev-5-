@@ -8,12 +8,17 @@ const PREFIX = 'bapjallal:v1:'
 
 export const STORAGE_KEYS = {
   SESSION_USER_ID: 'sessionUserId',
+  AUTH_USER_CACHE: 'authUserCache',
+  DEMO_USERS: 'demoUsers',
   FAVORITES: 'favorites',
   REVIEW_CHANGES: 'reviewChanges',
   HELPFULS: 'helpfuls',
   NOTIFICATION_SETTINGS: 'notificationSettings',
   PLACES: 'places',
   RESTAURANTS: 'restaurants',
+  COMMUNITY_POSTS: 'communityPosts',
+  COMMUNITY_COMMENTS: 'communityComments',
+  COMMUNITY_LIKES: 'communityLikes',
 } as const
 
 type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS]

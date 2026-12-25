@@ -6,6 +6,7 @@
  * 직접 불러오지 않는다.
  */
 export { ApiError, isApiError } from './apiError'
+export { communityService } from './communityService'
 export { companyService } from './companyService'
 export { preRegistrationService } from './preRegistrationService'
 export { restaurantService } from './restaurantService'
