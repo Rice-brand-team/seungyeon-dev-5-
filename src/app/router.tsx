@@ -7,6 +7,8 @@
 import { createBrowserRouter } from 'react-router'
 import { ROUTES } from '../constants/routes'
 import { CommunityListPage } from '../pages/CommunityListPage'
+import { CommunityPostDetailPage } from '../pages/CommunityPostDetailPage'
+import { CommunityPostEditorPage } from '../pages/CommunityPostEditorPage'
 import { ComparePage } from '../pages/ComparePage'
 import { GamesPage } from '../pages/GamesPage'
 import { LandingPage } from '../pages/LandingPage'
@@ -38,6 +40,9 @@ export const router = createBrowserRouter([
       { path: ROUTES.MY, element: <MyPage /> },
       { path: ROUTES.MY_NOTIFICATIONS, element: <NotificationPage /> },
       { path: ROUTES.COMMUNITY, element: <CommunityListPage /> },
+      { path: ROUTES.COMMUNITY_NEW, element: <CommunityPostEditorPage mode="new" /> },
+      { path: ROUTES.COMMUNITY_DETAIL, element: <CommunityPostDetailPage /> },
+      { path: ROUTES.COMMUNITY_EDIT, element: <CommunityPostEditorPage mode="edit" /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
